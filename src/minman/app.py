@@ -1,10 +1,12 @@
+import io
 import json
 import shutil
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
 import requests
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_file, send_from_directory
 
 from minman import __version__, storage
 from minman.curl import parse_curl
@@ -101,6 +103,47 @@ def delete_folder(folder):
     shutil.rmtree(path)
     shutil.rmtree(collection_path(folder, storage.RESPONSES), ignore_errors=True)
     return jsonify(ok=True)
+
+
+@app.get("/api/export/<path:folder>")
+def export_folder(folder):
+    try:
+        path = collection_path(folder)
+    except ValueError as exc:
+        return error(exc)
+    if not path.is_dir():
+        return error("Folder not found.", 404)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in path.rglob("*.json"):
+            archive.write(file, file.relative_to(path.parent).as_posix())
+    buffer.seek(0)
+    return send_file(buffer, mimetype="application/zip", as_attachment=True, download_name=f"{path.name}.zip")
+
+
+@app.post("/api/import")
+def import_folder():
+    files = (request.get_json(silent=True) or {}).get("files")
+    if not isinstance(files, list) or not files:
+        return error("The folder has no request files.")
+    try:
+        parsed = []
+        for item in files:
+            parts = str(item.get("path", "")).split("/")
+            data = json.loads(item.get("content", ""))
+            if len(parts) < 2 or not parts[-1].endswith(".json") or not isinstance(data, dict):
+                raise ValueError(f"{item.get('path')} is not a request file.")
+            parsed.append(([safe_name(part) for part in parts[:-1]], safe_name(parts[-1][:-5]), data))
+        root = parsed[0][0][0]
+        if (storage.COLLECTIONS / root).exists():
+            root = copy_name(root, lambda candidate: (storage.COLLECTIONS / candidate).exists())
+    except (ValueError, AttributeError, TypeError) as exc:
+        return error(f"Could not import: {exc}")
+    for folders, name, data in parsed:
+        path = storage.COLLECTIONS.joinpath(root, *folders[1:])
+        path.mkdir(parents=True, exist_ok=True)
+        write_json(path / f"{name}.json", {**data, "name": name})
+    return jsonify(folder=root), 201
 
 
 @app.get("/api/requests/<path:item>")

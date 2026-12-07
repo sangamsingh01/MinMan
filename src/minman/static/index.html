@@ -44,7 +44,7 @@
     .brand-text span { color: var(--green); }
     .top-spacer { flex: 1; }
     .token-box { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-    .token-box input { width: min(280px, 26vw); }
+    .token-box input { width: min(200px, 18vw); padding: 6px 8px; font-size: 13px; }
     .layout { display: grid; grid-template-columns: var(--sidebar-width, 258px) 6px minmax(0, 1fr); min-height: 0; }
     aside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--side); }
     .splitter { position: relative; z-index: 1; background: #a3b1a2; touch-action: none; user-select: none; }
@@ -112,6 +112,10 @@
     .status.warn { background: #fff0d7; color: #875619; }
     .status.bad { background: #fbe7e2; color: #a53e2d; }
     .response-actions { display: flex; gap: 5px; margin-left: auto; }
+    #downloadFormat { appearance: none; min-height: 36px; padding: 2px 14px; border: 1px solid var(--resp-accent); border-radius: 4px; background: var(--resp-accent); color: #fff; font-size: 19px; font-weight: 800; text-align: center; cursor: pointer; }
+    #downloadFormat:hover:not(:disabled) { filter: brightness(1.12); }
+    #downloadFormat:disabled { opacity: .5; cursor: default; }
+    #downloadFormat option { background: var(--field); color: var(--ink); font-size: 14px; font-weight: 400; }
     .response-body { flex: 1; min-height: 100px; overflow: auto; padding: 18px 20px; background: var(--resp-body); color: var(--resp-ink); }
     .response-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 Consolas, monospace; }
     .empty { color: #6f8094; }
@@ -173,6 +177,16 @@
     .env-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
     .env-tools select, .env-tools input { flex: 1 1 160px; }
     .dialog-error { min-height: 18px; margin: 0 0 6px; color: var(--coral); }
+    .token-box .token-header { width: 130px; }
+    .token-note { margin: 0 auto 0 0; align-self: center; }
+    .var-menu { position: fixed; z-index: 1000; min-width: 220px; max-width: 420px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .var-item { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; cursor: pointer; font: 13px Consolas, monospace; white-space: nowrap; }
+    .var-item span { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+    .var-item.active, .var-item:hover { background: var(--green-soft); }
+    .item-menu { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 160px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .menu-item { padding: 6px 10px; border: 0; border-radius: 4px; background: transparent; text-align: left; }
+    .menu-item:hover { background: var(--green-soft); }
+    .menu-item.danger { color: var(--coral); }
     [data-theme="dark"] {
       color-scheme: dark;
       --ink: #d4d4d4;
@@ -238,6 +252,7 @@
       .env-select { max-width: 90px; }
       .kv-row.form-row { grid-template-columns: 20px 1fr 64px 1.4fr 28px; }
       .token-box input { width: 100%; }
+      .token-header { display: none; }
       .topbar .btn { padding: 6px; font-size: 11px; }
       .layout { grid-template-columns: 138px 6px minmax(0, 1fr); }
       .side-head { padding: 12px 8px 8px; }
@@ -255,7 +270,7 @@
     <header class="topbar">
       <div class="brand" title="MinMan"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f2a24"/><path d="M13 24V9l6 7 6-7v15" fill="none" stroke="#e3e8df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 24V9l6 7 6-7v15" fill="none" stroke="#1f2a24" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 24V9l6 7 6-7v15" fill="none" stroke="#4cb87a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-text">Min<span>Man</span></span></div>
       <div class="top-spacer"></div>
-      <div class="token-box"><label for="tokenInput">Token</label><span class="token-field"><input id="tokenInput" type="password" autocomplete="off" placeholder="Authorization_token"><button type="button" class="icon-btn token-eye" id="tokenEye" title="Show token" aria-label="Show token" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></span><span class="token-expiry" id="tokenExpiry"></span></div>
+      <div class="token-box"><label for="tokenInput">Token</label><input id="tokenHeader" class="token-header" autocomplete="off" placeholder="Authorization_token" aria-label="Token header name" title="Header the token is sent in (per environment). Use Authorization to send it as Bearer."><span class="token-field"><input id="tokenInput" type="password" autocomplete="off" placeholder="Paste token"><button type="button" class="icon-btn token-eye" id="tokenEye" title="Show token" aria-label="Show token" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></span><span class="token-expiry" id="tokenExpiry"></span></div>
       <select id="envSelect" class="env-select" aria-label="Active environment" title="Active environment"></select>
       <button class="btn" id="variablesButton">Environment variables</button>
       <button class="btn" id="curlButton">Import cURL</button>
@@ -264,7 +279,7 @@
     </header>
     <div class="layout">
       <aside>
-        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder">+ Folder</button></div>
+        <div class="side-head"><strong>Collections</strong><span><button class="btn" id="importFolder" title="Import a folder of requests">Import</button> <button class="btn" id="addFolder">+ Folder</button></span><input type="file" id="importInput" webkitdirectory hidden></div>
         <div class="side-search"><input id="treeSearch" type="search" placeholder="Search requests" aria-label="Search requests"></div>
         <div id="tree"></div>
       </aside>
@@ -294,14 +309,14 @@
         <section class="response">
           <div class="response-head">
             <span class="response-title">Response</span>
-            <span class="status" id="statusBadge">Ready</span>
-            <span class="metric" id="timeMetric"></span>
-            <span class="metric" id="sizeMetric"></span>
+            <span class="metric">Status <span class="status" id="statusBadge">Ready</span></span>
+            <span class="metric">Time <strong id="timeMetric">–</strong></span>
+            <span class="metric">Size <strong id="sizeMetric">–</strong></span>
             <div class="response-actions">
               <select id="responseVersions" aria-label="Saved response versions" disabled><option value="">Saved versions</option></select>
-              <button class="btn" id="saveResponseButton" disabled>Save response</button>
+              <button class="btn" id="saveResponseButton" title="Save this response as a new version (v1, v2, …)" disabled>Save</button>
               <button class="btn" id="copyButton" disabled>Copy</button>
-              <button class="btn" id="downloadButton" disabled>Download</button>
+              <select id="downloadFormat" aria-label="Download response body" title="Download response body as JSON or Text" disabled><option value="" hidden>⤓</option><option value="json">JSON</option><option value="text">Text</option></select>
             </div>
           </div>
           <div class="tabs" id="responseTabs">
@@ -320,6 +335,8 @@
     </div>
     <footer class="app-footer">Min<span>Man</span></footer>
   </div>
+  <div class="var-menu" id="varMenu" hidden></div>
+  <div class="item-menu" id="itemMenu" hidden></div>
 
   <dialog id="folderDialog">
     <form method="dialog" id="folderForm">
@@ -424,7 +441,7 @@
       const keyInput = document.createElement('input');
       keyInput.placeholder = 'Key'; keyInput.value = key; keyInput.setAttribute('aria-label', 'Key');
       const valueInput = document.createElement('input');
-      valueInput.placeholder = 'Value'; valueInput.value = value; valueInput.setAttribute('aria-label', 'Value');
+      valueInput.placeholder = 'Value'; valueInput.value = value; valueInput.className = 'kv-value'; valueInput.setAttribute('aria-label', 'Value');
       const remove = document.createElement('button');
       remove.className = 'icon-btn'; remove.type = 'button'; remove.textContent = '×'; remove.title = 'Remove row';
       remove.addEventListener('click', () => row.remove());
@@ -501,6 +518,7 @@
         }
       });
       tools.append(toggleMode);
+      if (tab === 'headers') { const note = mutedText(tokenNote()); note.id = 'tokenNote'; note.classList.add('token-note'); tools.prepend(note); }
       if (state.editorModes[tab] === 'raw') {
         const raw = document.createElement('textarea'); raw.id = 'rawInput';
         raw.placeholder = tab === 'params' ? 'page=1&sort=asc' : 'Accept: application/json\nContent-Type: application/json';
@@ -633,14 +651,14 @@
     function renderAuthEditor() {
       const auth = state.auth;
       const grid = document.createElement('div'); grid.className = 'auth-grid';
-      const type = makeSelect('authType', 'Auth type', [['tokenbox', 'Token box (Authorization_token)'], ['none', 'No auth'], ['bearer', 'Bearer token'], ['basic', 'Basic auth'], ['apikey', 'API key']], auth.type || 'tokenbox');
+      const type = makeSelect('authType', 'Auth type', [['tokenbox', 'Token box'], ['none', 'No auth'], ['bearer', 'Bearer token'], ['basic', 'Basic auth'], ['apikey', 'API key']], auth.type || 'tokenbox');
       type.addEventListener('change', () => { readAuth(); state.auth = { type: type.value }; renderRequestEditor('auth'); updateDirty(); });
       grid.append(makeField('Type', type));
       if (auth.type === 'none') grid.append(mutedText('No auth is added. The Token box is ignored for this request.'));
       else if (auth.type === 'bearer') grid.append(makeField('Token', makeInput('authToken', auth.token, 'password', 'eyJ… or {{token}}')), mutedText('Sent as "Authorization: Bearer <token>".'));
       else if (auth.type === 'basic') grid.append(makeField('Username', makeInput('authUser', auth.username)), makeField('Password', makeInput('authPass', auth.password, 'password')), mutedText('Saved in the request file. Use {{variables}} to keep secrets out of it.'));
       else if (auth.type === 'apikey') grid.append(makeField('Key', makeInput('authKey', auth.key, 'text', 'X-API-Key')), makeField('Value', makeInput('authValue', auth.value, 'password')), makeField('Add to', makeSelect('authIn', 'Add API key to', [['header', 'Header'], ['query', 'Query params']], auth.in || 'header')));
-      else grid.append(mutedText('Uses the Token box at the top, sent as the Authorization_token header.'));
+      else grid.append(mutedText(`Uses the Token box at the top, sent as the ${tokenHeaderName()} header.`));
       requestContent.append(grid);
     }
     function readAuth() {
@@ -671,8 +689,8 @@
       savedRows.params = []; savedRows.headers = [];
       state.body = { type: 'none', text: '', form: [] }; state.auth = { type: 'tokenbox' };
       state.response = null; $('statusBadge').textContent = 'Ready'; $('statusBadge').className = 'status';
-      $('timeMetric').textContent = ''; $('sizeMetric').textContent = ''; $('responseOutput').textContent = 'Send a request to view its response.';
-      $('responseOutput').classList.add('empty'); $('copyButton').disabled = $('downloadButton').disabled = true;
+      $('timeMetric').textContent = '–'; $('sizeMetric').textContent = '–'; $('responseOutput').textContent = 'Send a request to view its response.';
+      $('responseOutput').classList.add('empty'); $('copyButton').disabled = $('downloadFormat').disabled = true;
       $('saveResponseButton').disabled = true;
       showNotice(); renderRequestEditor('params', []); renderTree(); loadVersions(); markSaved();
     }
@@ -717,15 +735,17 @@
         const head = document.createElement('div'); head.className = 'folder-head';
         const toggle = document.createElement('button'); toggle.className = 'folder-toggle'; toggle.textContent = `${open ? '▾' : '▸'}  ${folder.split('/').at(-1)}`;
         toggle.addEventListener('click', () => { if (query) return; state.expanded[folder] = state.expanded[folder] === false; renderTree(); });
-        head.append(toggle,
-          iconButton('+', 'Create subfolder', () => openFolderDialog(folder)),
-          iconButton('✎', 'Rename folder', () => openRenameDialog('folder', folder)),
-          iconButton('⧉', 'Duplicate folder', () => duplicateItem('folder', folder)),
-          iconButton('×', 'Delete folder', async () => {
+        head.append(toggle, iconButton('⋮', 'Folder actions', (event) => openItemMenu(event.currentTarget, [
+          ['+ New subfolder', () => openFolderDialog(folder)],
+          ['✎ Rename', () => openRenameDialog('folder', folder)],
+          ['⧉ Duplicate', () => duplicateItem('folder', folder)],
+          ['⤓ Download', () => { const link = document.createElement('a'); link.href = `/api/export/${folderUrl(folder)}`; link.download = ''; link.click(); }],
+          ['× Delete', async () => {
             if (!confirm(`Delete folder "${folder}" and all its requests?`)) return;
             try { await api(`/api/folders/${folderUrl(folder)}`, { method: 'DELETE' }); if (state.folder === folder || state.folder.startsWith(`${folder}/`)) clearRequest(); await loadTree(); }
             catch (error) { showNotice(error.message); }
-          }));
+          }],
+        ])));
         section.append(head);
         if (open) {
           const list = document.createElement('div'); list.className = 'folder-items';
@@ -737,15 +757,16 @@
             const dot = document.createElement('span'); dot.className = 'dirty-dot'; dot.textContent = '●'; dot.title = 'Unsaved changes';
             load.append(method, title, dot);
             load.addEventListener('click', () => loadRequest(folder, saved.name));
-            row.append(load,
-              iconButton('⧉', 'Duplicate request', () => duplicateItem('request', folder, saved.name)),
-              iconButton('✎', 'Rename request', () => openRenameDialog('request', folder, saved.name)),
-              iconButton('⇄', 'Move to another folder', () => openMoveDialog(folder, saved.name)),
-              iconButton('×', 'Delete request', async () => {
+            row.append(load, iconButton('⋮', 'Request actions', (event) => openItemMenu(event.currentTarget, [
+              ['✎ Rename', () => openRenameDialog('request', folder, saved.name)],
+              ['⧉ Duplicate', () => duplicateItem('request', folder, saved.name)],
+              ['⇄ Move', () => openMoveDialog(folder, saved.name)],
+              ['× Delete', async () => {
                 if (!confirm(`Delete request "${saved.name}"?`)) return;
                 try { await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(saved.name)}`, { method: 'DELETE' }); if (state.folder === folder && state.name === saved.name) clearRequest(); await loadTree(); }
                 catch (error) { showNotice(error.message); }
-              }));
+              }],
+            ])));
             list.append(row);
           });
           section.append(list);
@@ -761,6 +782,23 @@
       tree.append(...folders.filter((folder) => !folder.includes('/')).map(renderFolder).filter(Boolean));
       if (!tree.children.length) tree.append(mutedText(folders.length ? 'No requests match.' : 'Create a folder to start.'));
     }
+
+    function openItemMenu(anchor, actions) {
+      const menu = $('itemMenu');
+      if (!menu.hidden && state.menuAnchor === anchor) { menu.hidden = true; return; }
+      menu.replaceChildren(...actions.map(([label, action]) => {
+        const item = document.createElement('button'); item.type = 'button'; item.className = 'menu-item'; item.textContent = label;
+        item.classList.toggle('danger', label.endsWith('Delete'));
+        item.addEventListener('click', () => { menu.hidden = true; action(); });
+        return item;
+      }));
+      const rect = anchor.getBoundingClientRect();
+      menu.style.left = `${rect.left}px`; menu.style.top = `${rect.bottom + 2}px`;
+      menu.hidden = false; state.menuAnchor = anchor;
+    }
+    document.addEventListener('click', (event) => { if (!event.target.closest('#itemMenu, [title$="actions"]')) $('itemMenu').hidden = true; });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('itemMenu').hidden = true; });
+    $('tree').addEventListener('scroll', () => { $('itemMenu').hidden = true; });
 
     function openRenameDialog(kind, folder, name = '') {
       state.renaming = { kind, folder, name };
@@ -796,10 +834,10 @@
       const badge = $('statusBadge');
       badge.textContent = isError ? 'Error' : `${data.status} ${data.reason || ''}`;
       badge.className = `status ${isError ? 'bad' : data.status < 300 ? 'ok' : data.status < 500 ? 'warn' : 'bad'}`;
-      $('timeMetric').textContent = data.elapsed_ms == null ? '' : `${data.elapsed_ms} ms`;
-      $('sizeMetric').textContent = data.size_bytes == null ? '' : formatSize(data.size_bytes);
+      $('timeMetric').textContent = data.elapsed_ms == null ? '–' : `${data.elapsed_ms} ms`;
+      $('sizeMetric').textContent = data.size_bytes == null ? '–' : formatSize(data.size_bytes);
       $('responseOutput').classList.toggle('empty', false);
-      $('copyButton').disabled = $('downloadButton').disabled = false;
+      $('copyButton').disabled = $('downloadFormat').disabled = false;
       $('saveResponseButton').disabled = isError || !state.name;
       renderResponseBody();
     }
@@ -926,9 +964,11 @@
       const data = requestData();
       if (!data.url) { showNotice('Enter a request URL.'); return; }
       showNotice(); $('statusBadge').textContent = 'Sending…'; $('statusBadge').className = 'status'; $('responseOutput').textContent = 'Waiting for response…';
+      const expires = (data.auth.type || 'tokenbox') === 'tokenbox' && tokenExpiry($('tokenInput').value);
+      if (expires && expires < Date.now()) showNotice(`Token expired at ${new Date(expires).toLocaleString()}. Sending anyway.`);
       state.controller = new AbortController(); setSending(true);
       try {
-        const result = await api('/api/send', { method: 'POST', signal: state.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value }) });
+        const result = await api('/api/send', { method: 'POST', signal: state.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
         showResponse(result);
         $('responseVersions').value = '';
       } catch (error) {
@@ -940,8 +980,11 @@
     }
 
     async function openSaveDialog() {
+      if (!Object.keys(state.tree).length) {
+        try { await api('/api/folders', { method: 'POST', body: JSON.stringify({ name: 'Untitled' }) }); await loadTree(); }
+        catch (error) { showNotice(error.message); return; }
+      }
       const folders = Object.keys(state.tree);
-      if (!folders.length) { showNotice('Create a folder before saving a request.'); return; }
       const select = $('saveFolder'); select.replaceChildren();
       folders.forEach((folder) => { const option = document.createElement('option'); option.value = folder; option.textContent = folder.replaceAll('/', ' / '); select.append(option); });
       if (state.folder && folders.includes(state.folder)) select.value = state.folder;
@@ -985,9 +1028,10 @@
       try {
         const data = await api('/api/parse-curl', { method: 'POST', body: JSON.stringify({ curl: $('curlInput').value }) });
         $('method').value = data.method; $('url').value = data.url;
-        if (data.token) { $('tokenInput').value = data.token; localStorage.setItem('minman-token', data.token); }
+        if (data.token) { $('tokenInput').value = data.token; localStorage.setItem(envKey('token'), data.token); renderTokenExpiry(); }
         savedRows.params = normalizeRows(data.params); savedRows.headers = normalizeRows(data.headers);
         state.body = { type: data.body_type || 'none', text: data.body || '', form: [] };
+        state.auth = { type: 'tokenbox' };
         syncUrlParams();
         renderRequestEditor('headers', savedRows.headers); $('curlDialog').close(); showNotice(); updateDirty();
       } catch (error) { showNotice(error.message); }
@@ -1001,11 +1045,12 @@
       const select = $('envSelect');
       select.replaceChildren(...Object.keys(state.envs.environments).map((name) => new Option(name, name)));
       select.value = state.envs.active;
+      loadToken();
     }
     $('envSelect').addEventListener('change', async () => {
       try {
         state.envs = await api('/api/variables', { method: 'PUT', body: JSON.stringify({ ...state.envs, active: $('envSelect').value }) });
-        showNotice(`Environment: ${state.envs.active}`);
+        loadToken(); showNotice(`Environment: ${state.envs.active}`);
       } catch (error) { showNotice(error.message); renderEnvSelect(); }
     });
     function storeEnvRows() {
@@ -1146,12 +1191,13 @@
       try { const envs = await api('/api/variables'); variables = envs.environments[envs.active] || {}; } catch { /* export with placeholders if variables can't load */ }
       const fill = (text) => String(text ?? '').replace(/\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g, (match, key) => key in variables ? String(variables[key]) : match);
       const quote = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
-      const clean = (text) => fill(text).trim().replace(/^["']|["']$/g, '').replace(/^bearer\s+/i, '');
+      const clean = (text) => fill(text).trim().replace(/^["']|["']$/g, '').replace(/^bearer\s+/i, '').replace(/\s+/g, '');
+      if ($('tokenInput').value.trim()) variables = { Authorization_token: clean($('tokenInput').value), ...variables };
       const params = data.params.filter((row) => row.enabled !== false).map((row) => [fill(row.key), fill(row.value)]);
       let headers = data.headers.filter((row) => row.enabled !== false).map((row) => [fill(row.key), fill(row.value)]);
       const dropHeader = (name) => { headers = headers.filter(([key]) => key.toLowerCase() !== name.toLowerCase()); };
       const extra = []; const auth = data.auth;
-      if (auth.type === 'tokenbox' && clean($('tokenInput').value)) { dropHeader('Authorization_token'); headers.push(['Authorization_token', clean($('tokenInput').value)]); }
+      if (auth.type === 'tokenbox' && clean($('tokenInput').value)) { const header = tokenHeaderName(); dropHeader(header); headers.push([header, header.toLowerCase() === 'authorization' ? `Bearer ${clean($('tokenInput').value)}` : clean($('tokenInput').value)]); }
       else if (auth.type === 'bearer' && clean(auth.token)) { dropHeader('Authorization'); headers.push(['Authorization', `Bearer ${clean(auth.token)}`]); }
       else if (auth.type === 'basic') { dropHeader('Authorization'); extra.push(`  -u ${quote(`${fill(auth.username)}:${fill(auth.password)}`)}`); }
       else if (auth.type === 'apikey' && auth.key?.trim()) {
@@ -1207,7 +1253,17 @@
       marks[state.searchIndex].classList.add('current');
       marks[state.searchIndex].scrollIntoView({ block: 'center' });
     });
-    $('saveButton').addEventListener('click', openSaveDialog);
+    $('saveButton').addEventListener('click', quickSave);
+    $('importFolder').addEventListener('click', () => $('importInput').click());
+    $('importInput').addEventListener('change', async () => {
+      const files = [...$('importInput').files].filter((file) => file.name.endsWith('.json'));
+      $('importInput').value = '';
+      try {
+        const payload = await Promise.all(files.map(async (file) => ({ path: file.webkitRelativePath, content: await file.text() })));
+        const result = await api('/api/import', { method: 'POST', body: JSON.stringify({ files: payload }) });
+        await loadTree(); showNotice(`Imported as ${result.folder}.`);
+      } catch (error) { showNotice(error.message); }
+    });
     $('curlButton').addEventListener('click', () => $('curlDialog').showModal());
     $('variablesButton').addEventListener('click', openVariables);
     $('aboutButton').addEventListener('click', async () => {
@@ -1218,7 +1274,29 @@
       $('aboutDialog').showModal();
     });
     $('addVariable').addEventListener('click', () => $('variablesRows').append(variableRow()));
-    $('tokenInput').value = localStorage.getItem('minman-token') || '';
+    const envKey = (name) => `minman-${name}:${state.envs?.active || 'Default'}`;
+    function tokenHeaderName() { return $('tokenHeader').value.trim() || 'Authorization_token'; }
+    function loadToken() {
+      const legacy = localStorage.getItem('minman-token');
+      // Move the old single token to the active environment once.
+      if (legacy !== null && state.envs) {
+        if (localStorage.getItem(envKey('token')) === null) localStorage.setItem(envKey('token'), legacy);
+        localStorage.removeItem('minman-token');
+      }
+      $('tokenInput').value = localStorage.getItem(envKey('token')) || '';
+      $('tokenHeader').value = localStorage.getItem(envKey('token-header')) || '';
+      renderTokenExpiry(); renderTokenNote();
+    }
+    function tokenNote() {
+      const type = state.auth.type || 'tokenbox';
+      if (type !== 'tokenbox') return `Token box not used (Auth: ${type}).`;
+      if (!$('tokenInput').value.trim()) return 'Token box is empty, no token header is sent.';
+      const header = tokenHeaderName();
+      return `${header}: ${header.toLowerCase() === 'authorization' ? 'Bearer ' : ''}•••• (added from the token box)`;
+    }
+    function renderTokenNote() { if ($('tokenNote')) $('tokenNote').textContent = tokenNote(); }
+    $('tokenHeader').addEventListener('input', () => { localStorage.setItem(envKey('token-header'), $('tokenHeader').value.trim()); renderTokenNote(); });
+    window.addEventListener('storage', (event) => { if (event.key === envKey('token') || event.key === envKey('token-header')) loadToken(); });
     function renderThemeButton() {
       const dark = document.documentElement.dataset.theme === 'dark';
       $('themeButton').textContent = dark ? '☀ Light' : '☾ Dark';
@@ -1231,7 +1309,51 @@
       renderThemeButton();
     });
     renderThemeButton();
-    $('tokenInput').addEventListener('input', () => { localStorage.setItem('minman-token', $('tokenInput').value); renderTokenExpiry(); });
+    $('tokenInput').addEventListener('input', () => { localStorage.setItem(envKey('token'), $('tokenInput').value); renderTokenExpiry(); renderTokenNote(); });
+
+    const varMenu = { input: null, items: [], index: 0 };
+    function closeVarMenu() { $('varMenu').hidden = true; varMenu.input = null; }
+    function highlightVar() {
+      [...$('varMenu').children].forEach((item, index) => item.classList.toggle('active', index === varMenu.index));
+      $('varMenu').children[varMenu.index]?.scrollIntoView({ block: 'nearest' });
+    }
+    function openVarMenu(input) {
+      const match = input.value.slice(0, input.selectionStart ?? 0).match(/\{\{\s*([A-Za-z0-9_.-]*)$/);
+      const variables = { ...(state.envs?.environments[state.envs.active] || {}) };
+      if (input !== $('tokenInput') && $('tokenInput').value.trim()) variables.Authorization_token ??= '•••• (token box)';
+      varMenu.items = match ? Object.keys(variables).filter((name) => name.toLowerCase().includes(match[1].toLowerCase())) : [];
+      if (!varMenu.items.length) { closeVarMenu(); return; }
+      varMenu.input = input; varMenu.index = 0;
+      $('varMenu').replaceChildren(...varMenu.items.map((name) => {
+        const item = document.createElement('div'); item.className = 'var-item';
+        const value = document.createElement('span'); value.textContent = String(variables[name]);
+        item.append(name, value);
+        item.addEventListener('mousedown', (event) => { event.preventDefault(); pickVar(name); });
+        return item;
+      }));
+      const rect = input.getBoundingClientRect();
+      $('varMenu').style.left = `${rect.left}px`; $('varMenu').style.top = `${rect.bottom + 2}px`;
+      $('varMenu').hidden = false; highlightVar();
+    }
+    function pickVar(name) {
+      const input = varMenu.input; const caret = input.selectionStart;
+      const before = input.value.slice(0, caret).replace(/\{\{\s*[A-Za-z0-9_.-]*$/, `{{${name}}}`);
+      const after = input.value.slice(caret).replace(/^[A-Za-z0-9_.-]*\s*\}\}/, '');
+      input.value = before + after; input.setSelectionRange(before.length, before.length);
+      closeVarMenu(); input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const VALUE_FIELDS = '#url, #tokenInput, #bodyInput, #rawInput, #authToken, #authUser, #authPass, #authValue, .kv-value';
+    document.addEventListener('input', (event) => { if (event.target.matches(VALUE_FIELDS) && event.target.closest('main, .topbar')) openVarMenu(event.target); });
+    document.addEventListener('focusout', closeVarMenu);
+    // Capture phase so Enter picks a variable instead of sending the request.
+    document.addEventListener('keydown', (event) => {
+      if ($('varMenu').hidden) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { varMenu.index = (varMenu.index + (event.key === 'ArrowDown' ? 1 : -1) + varMenu.items.length) % varMenu.items.length; highlightVar(); }
+      else if (event.key === 'Enter' || event.key === 'Tab') pickVar(varMenu.items[varMenu.index]);
+      else if (event.key === 'Escape') closeVarMenu();
+      else return;
+      event.preventDefault(); event.stopPropagation();
+    }, true);
     $('tokenEye').addEventListener('click', () => {
       const show = $('tokenInput').type === 'password';
       $('tokenInput').type = show ? 'text' : 'password';
@@ -1261,20 +1383,17 @@
       const value = !response ? '' : state.responseTab === 'headers' ? JSON.stringify(response.headers || {}, null, 2) : (response.error || response.body || '');
       try { await navigator.clipboard.writeText(value); showNotice('Response copied.'); } catch { showNotice('Clipboard access is unavailable.'); }
     });
-    $('downloadButton').addEventListener('click', () => {
+    function downloadResponse(asJson) {
       const response = state.response;
       if (!response) return;
-      let blob; let filename;
-      if (response.body_base64) {
-        const type = responseContentType().split(';')[0] || 'application/octet-stream';
-        blob = new Blob([Uint8Array.from(atob(response.body_base64), (char) => char.charCodeAt(0))], { type });
-        filename = `response.${type.split('/')[1] || 'bin'}`;
-      } else {
-        blob = new Blob([response.body || response.error || ''], { type: response.is_json ? 'application/json' : 'text/plain' });
-        filename = response.is_json ? 'response.json' : 'response.txt';
+      let text = response.error || response.body || '';
+      if (asJson) {
+        try { text = JSON.stringify(JSON.parse(text), null, 2); } catch { /* not JSON: save the body as is */ }
       }
-      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename; link.click(); URL.revokeObjectURL(link.href);
-    });
+      const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: asJson ? 'application/json' : 'text/plain' }));
+      link.download = `${state.name || 'response'}.${asJson ? 'json' : 'txt'}`; link.click(); URL.revokeObjectURL(link.href);
+    }
+    $('downloadFormat').addEventListener('change', () => { downloadResponse($('downloadFormat').value === 'json'); $('downloadFormat').value = ''; });
 
     const layout = document.querySelector('.layout');
     const main = document.querySelector('main');
@@ -1329,7 +1448,7 @@
 
     renderRequestEditor();
     markSaved();
-    renderTokenExpiry();
+    loadToken();
     setInterval(renderTokenExpiry, 30000);
     loadEnvs().catch((error) => showNotice(error.message));
     loadTree().catch((error) => showNotice(error.message));

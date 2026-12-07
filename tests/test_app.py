@@ -1,3 +1,6 @@
+import io
+import zipfile
+
 import pytest
 import requests
 
@@ -116,6 +119,20 @@ def test_request_lifecycle(client):
     assert client.get("/api/tree").get_json() == {}
 
 
+def test_export_and_import_folder(client):
+    client.post("/api/folders", json={"name": "Users"})
+    client.put("/api/requests/Users/List", json={"method": "POST"})
+    exported = client.get("/api/export/Users")
+    assert exported.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(exported.data)) as archive:
+        assert archive.namelist() == ["Users/List.json"]
+
+    files = [{"path": "Users/Sub/Get.json", "content": '{"method": "GET"}'}]
+    assert client.post("/api/import", json={"files": files}).get_json() == {"folder": "Users copy"}
+    assert client.get("/api/tree").get_json()["Users copy/Sub"] == [{"name": "Get", "method": "GET"}]
+    assert client.post("/api/import", json={"files": [{"path": "../x.json", "content": "{}"}]}).status_code == 400
+
+
 def test_variables(client, tmp_path):
     assert client.get("/api/variables").get_json() == {"active": "Default", "environments": {"Default": {}}}
     saved = client.put("/api/variables", json={"active": "Dev", "environments": {"Dev": {"{{base_url}}": "http://dev"}}}).get_json()
@@ -158,6 +175,10 @@ def test_send(client, sent):
 def test_send_auth_and_forms(client, sent):
     client.post("/api/send", json={"url": "https://a.test", "token": "Bearer jwt"})
     assert sent[-1]["headers"] == {"Authorization_token": "jwt"}
+    client.post("/api/send", json={"url": "https://a.test", "token": "j w\nt", "token_header": "Authorization"})
+    assert sent[-1]["headers"] == {"Authorization": "Bearer jwt"}
+    client.post("/api/send", json={"url": "https://a.test", "token": "jwt", "headers": [{"key": "X-T", "value": "{{Authorization_token}}"}], "auth": {"type": "none"}})
+    assert sent[-1]["headers"] == {"X-T": "jwt"}
     client.post("/api/send", json={"url": "https://a.test", "auth": {"type": "basic", "username": "u", "password": "p"}})
     assert sent[-1]["headers"] == {"Authorization": "Basic dTpw"}
     client.post("/api/send", json={"url": "https://a.test", "auth": {"type": "apikey", "key": "k", "value": "v", "in": "query"}})

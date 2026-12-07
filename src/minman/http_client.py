@@ -17,7 +17,7 @@ class RequestError(ValueError):
 
 def clean_token(token):
     token = str(token or "").strip().strip("\"'").strip()
-    return re.sub(r"^bearer\s+", "", token, flags=re.IGNORECASE)
+    return re.sub(r"\s+", "", re.sub(r"^bearer\s+", "", token, flags=re.IGNORECASE))
 
 
 def without_header(headers, name):
@@ -46,6 +46,9 @@ def send(data, variables):
     method = str(data.get("method", "GET")).upper()
     if method not in METHODS:
         raise RequestError("Unsupported method.")
+    box_token = clean_token(replace_variables(data.get("token"), variables))
+    if box_token:
+        variables = {"Authorization_token": box_token, **variables}
     resolved = replace_variables(data, variables)
     url = str(resolved.get("url", "")).strip()
     if "{{" in url:
@@ -59,10 +62,11 @@ def send(data, variables):
     auth = resolved.get("auth") if isinstance(resolved.get("auth"), dict) else {"type": "tokenbox"}
     auth_type = auth.get("type", "tokenbox")
     if auth_type == "tokenbox":
-        token = clean_token(data.get("token"))
+        token = clean_token(resolved.get("token"))
         if token:
-            headers = without_header(headers, "Authorization_token")
-            headers["Authorization_token"] = token
+            header = str(resolved.get("token_header") or "").strip() or "Authorization_token"
+            headers = without_header(headers, header)
+            headers[header] = f"Bearer {token}" if header.lower() == "authorization" else token
     elif auth_type == "bearer" and clean_token(auth.get("token")):
         headers = without_header(headers, "Authorization")
         headers["Authorization"] = f"Bearer {clean_token(auth.get('token'))}"
