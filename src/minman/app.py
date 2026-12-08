@@ -8,9 +8,9 @@ from pathlib import Path
 import requests
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
-from minman import __version__, storage
+from minman import __version__, openapi, storage
 from minman.curl import parse_curl
-from minman.http_client import RequestError, send
+from minman.http_client import RequestError, clean_token, send
 from minman.storage import (
     NAME_PATTERN, clean_variables, collection_path, copy_name, load_variables,
     read_environments, read_json, request_path, response_versions, safe_name, write_json,
@@ -144,6 +144,35 @@ def import_folder():
         path.mkdir(parents=True, exist_ok=True)
         write_json(path / f"{name}.json", {**data, "name": name})
     return jsonify(folder=root), 201
+
+
+@app.post("/api/import-openapi")
+def import_openapi():
+    data = request.get_json(silent=True) or {}
+    token, header = clean_token(data.get("token")), str(data.get("token_header") or "").strip() or "Authorization_token"
+    headers = {header: f"Bearer {token}" if header.lower() == "authorization" else token} if token else {}
+    try:
+        spec, spec_url = openapi.fetch_spec(str(data.get("url", "")).strip(), headers)
+        title, base_url, items = openapi.convert(spec, spec_url)
+    # RequestException subclasses OSError and sometimes ValueError, so it must be caught first.
+    except requests.RequestException as exc:
+        return error(f"Could not fetch the API docs: {exc}", 502)
+    except (ValueError, AttributeError, TypeError) as exc:
+        return error(f"Could not read the API docs: {exc}")
+    if not items:
+        return error("The API docs have no endpoints.")
+    root, number = title, 1
+    while (storage.COLLECTIONS / root).exists():
+        root, number = f"{title}_copy" if number == 1 else f"{title}_copy{number}", number + 1
+    for tag, name, saved in items:
+        folder = storage.COLLECTIONS / root / tag
+        folder.mkdir(parents=True, exist_ok=True)
+        write_json(folder / f"{name}.json", saved)
+    environments = read_environments()
+    variables = environments["environments"][environments["active"]]
+    variables.setdefault("base_url", base_url)
+    write_json(storage.VARIABLES_FILE, environments)
+    return jsonify(folder=root, count=len(items), base_url=variables["base_url"]), 201
 
 
 @app.get("/api/requests/<path:item>")

@@ -133,6 +133,50 @@ def test_export_and_import_folder(client):
     assert client.post("/api/import", json={"files": [{"path": "../x.json", "content": "{}"}]}).status_code == 400
 
 
+OPENAPI = {
+    "openapi": "3.0.0", "info": {"title": "Pet Store"},
+    "paths": {"/pets/{id}": {
+        "parameters": [{"name": "id", "in": "path", "required": True}],
+        "get": {"tags": ["pets"], "summary": "Get pet", "parameters": [{"name": "full", "in": "query", "schema": {"type": "boolean"}}]},
+        "put": {"tags": ["pets"], "operationId": "updatePet", "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pet"}}}}},
+    }},
+    "components": {"schemas": {"Pet": {"type": "object", "properties": {"name": {"type": "string"}, "tags": {"type": "array", "items": {"type": "integer"}}}}}},
+}
+SWAGGER = {"swagger": "2.0", "host": "old.test", "basePath": "/v1", "paths": {"/ping": {"post": {"parameters": [{"in": "body", "name": "b", "schema": {"type": "object", "properties": {"ok": {"type": "boolean"}}}}]}}}}
+
+
+def test_import_openapi(client, monkeypatch):
+    pages = {"https://api.test/docs": "<script>SwaggerUIBundle({url: '/openapi.json'})</script>", "https://api.test/openapi.json": OPENAPI, "https://old.test/spec": SWAGGER}
+
+    class Page:
+        def __init__(self, url):
+            self.body, self.ok = pages.get(url), url in pages
+            self.text = self.body if isinstance(self.body, str) else ""
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            if not isinstance(self.body, dict):
+                raise ValueError("not json")
+            return self.body
+
+    monkeypatch.setattr(requests, "get", lambda url, **kwargs: Page(url))
+    result = client.post("/api/import-openapi", json={"url": "https://api.test/docs"}).get_json()
+    assert result == {"folder": "Pet Store", "count": 2, "base_url": "https://api.test"}
+    assert client.get("/api/tree").get_json()["Pet Store/pets"] == [{"name": "Get pet", "method": "GET"}, {"name": "updatePet", "method": "PUT"}]
+    get_pet = client.get("/api/requests/Pet Store/pets/Get pet").get_json()
+    assert get_pet["url"] == "{{base_url}}/pets/{{id}}"
+    assert get_pet["params"] == [{"key": "full", "value": "False", "enabled": False}]
+    assert client.get("/api/requests/Pet Store/pets/updatePet").get_json()["body"] == '{\n  "name": "string",\n  "tags": [\n    0\n  ]\n}'
+
+    assert client.post("/api/import-openapi", json={"url": "https://api.test/openapi.json"}).get_json()["folder"] == "Pet Store_copy"
+    swagger = client.post("/api/import-openapi", json={"url": "https://old.test/spec"}).get_json()
+    assert swagger == {"folder": "API", "count": 1, "base_url": "https://api.test"}
+    assert client.get("/api/requests/API/default/post ping").get_json()["body"] == '{\n  "ok": false\n}'
+    assert client.post("/api/import-openapi", json={"url": "https://none.test"}).status_code == 400
+
+
 def test_variables(client, tmp_path):
     assert client.get("/api/variables").get_json() == {"active": "Default", "environments": {"Default": {}}}
     saved = client.put("/api/variables", json={"active": "Dev", "environments": {"Dev": {"{{base_url}}": "http://dev"}}}).get_json()

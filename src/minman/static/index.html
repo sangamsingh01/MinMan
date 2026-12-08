@@ -273,13 +273,13 @@
       <div class="token-box"><label for="tokenInput">Token</label><input id="tokenHeader" class="token-header" autocomplete="off" placeholder="Authorization_token" aria-label="Token header name" title="Header the token is sent in (per environment). Use Authorization to send it as Bearer."><span class="token-field"><input id="tokenInput" type="password" autocomplete="off" placeholder="Paste token"><button type="button" class="icon-btn token-eye" id="tokenEye" title="Show token" aria-label="Show token" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></span><span class="token-expiry" id="tokenExpiry"></span></div>
       <select id="envSelect" class="env-select" aria-label="Active environment" title="Active environment"></select>
       <button class="btn" id="variablesButton">Environment variables</button>
-      <button class="btn" id="curlButton">Import cURL</button>
+      <button class="btn" id="importButton" title="Import a folder, a cURL command or OpenAPI / Swagger docs">Import ▾</button>
       <button class="btn" id="themeButton" type="button"></button>
       <button class="btn" id="aboutButton" type="button" title="About MinMan" aria-label="About MinMan">ⓘ</button>
     </header>
     <div class="layout">
       <aside>
-        <div class="side-head"><strong>Collections</strong><span><button class="btn" id="importFolder" title="Import a folder of requests">Import</button> <button class="btn" id="addFolder">+ Folder</button></span><input type="file" id="importInput" webkitdirectory hidden></div>
+        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder">+ Folder</button><input type="file" id="importInput" webkitdirectory hidden></div>
         <div class="side-search"><input id="treeSearch" type="search" placeholder="Search requests" aria-label="Search requests"></div>
         <div id="tree"></div>
       </aside>
@@ -345,7 +345,7 @@
         <label class="field"><span>Folder name</span><input id="folderName" maxlength="60" required></label>
         <label class="field"><span>Parent folder</span><select id="folderParent"></select></label>
       </div>
-      <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmFolder" value="default">Create folder</button></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="folderImport" style="margin-right: auto" title="Copy an existing folder of requests into MinMan">Import folder…</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmFolder" value="default">Create folder</button></div>
     </form>
   </dialog>
   <dialog id="saveDialog">
@@ -373,6 +373,17 @@
       <div class="dialog-head"><h2 id="renameTitle">Rename</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="dialog-content"><p class="muted" id="renameSummary"></p><label class="field"><span>New name</span><input id="renameInput" maxlength="60" required></label></div>
       <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmRename" value="default">Rename</button></div>
+    </form>
+  </dialog>
+  <dialog id="openapiDialog">
+    <form method="dialog" id="openapiForm">
+      <div class="dialog-head"><h2>Import OpenAPI / Swagger</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <div class="dialog-content">
+        <label class="field"><span>Docs or spec URL</span><input id="openapiUrl" type="url" placeholder="https://api.example.com/docs" required></label>
+        <p class="dialog-error" id="openapiError" role="alert"></p>
+        <p class="muted">Creates a folder with one subfolder per tag and adds <code>base_url</code> to the active environment. The token box is sent if the docs need it.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmOpenapi" value="default">Import</button></div>
     </form>
   </dialog>
   <dialog id="exportDialog">
@@ -794,9 +805,9 @@
       }));
       const rect = anchor.getBoundingClientRect();
       menu.style.left = `${rect.left}px`; menu.style.top = `${rect.bottom + 2}px`;
-      menu.hidden = false; state.menuAnchor = anchor;
+      menu.hidden = false; state.menuAnchor = anchor; anchor.classList.add('menu-toggle');
     }
-    document.addEventListener('click', (event) => { if (!event.target.closest('#itemMenu, [title$="actions"]')) $('itemMenu').hidden = true; });
+    document.addEventListener('click', (event) => { if (!event.target.closest('#itemMenu, .menu-toggle')) $('itemMenu').hidden = true; });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('itemMenu').hidden = true; });
     $('tree').addEventListener('scroll', () => { $('itemMenu').hidden = true; });
 
@@ -1254,7 +1265,24 @@
       marks[state.searchIndex].scrollIntoView({ block: 'center' });
     });
     $('saveButton').addEventListener('click', quickSave);
-    $('importFolder').addEventListener('click', () => $('importInput').click());
+    $('folderImport').addEventListener('click', () => { $('folderDialog').close(); $('importInput').click(); });
+    $('importButton').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
+      ['Folder…', () => $('importInput').click()],
+      ['cURL…', () => $('curlDialog').showModal()],
+      ['OpenAPI / Swagger URL…', () => { $('openapiError').textContent = ''; $('openapiDialog').showModal(); }],
+    ]));
+    $('openapiForm').addEventListener('submit', async (event) => {
+      if (event.submitter?.id !== 'confirmOpenapi') return;
+      event.preventDefault();
+      $('confirmOpenapi').disabled = true; $('openapiError').textContent = 'Importing…';
+      try {
+        const result = await api('/api/import-openapi', { method: 'POST', body: JSON.stringify({ url: $('openapiUrl').value.trim(), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
+        $('openapiDialog').close(); state.expanded[result.folder] = true;
+        await loadTree(); await loadEnvs();
+        showNotice(`Imported ${result.count} requests into ${result.folder} (base_url: ${result.base_url}).`);
+      } catch (error) { $('openapiError').textContent = error.message; }
+      finally { $('confirmOpenapi').disabled = false; }
+    });
     $('importInput').addEventListener('change', async () => {
       const files = [...$('importInput').files].filter((file) => file.name.endsWith('.json'));
       $('importInput').value = '';
@@ -1264,7 +1292,6 @@
         await loadTree(); showNotice(`Imported as ${result.folder}.`);
       } catch (error) { showNotice(error.message); }
     });
-    $('curlButton').addEventListener('click', () => $('curlDialog').showModal());
     $('variablesButton').addEventListener('click', openVariables);
     $('aboutButton').addEventListener('click', async () => {
       try {
