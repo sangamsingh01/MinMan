@@ -112,6 +112,23 @@
     .status.warn { background: #fff0d7; color: #875619; }
     .status.bad { background: #fbe7e2; color: #a53e2d; }
     .response-actions { display: flex; gap: 5px; margin-left: auto; }
+    .icon-action { display: inline-flex; align-items: center; justify-content: center; padding: 0 9px; }
+    .icon-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .response .icon-action:hover:not(:disabled) { color: var(--coral); }
+    .version-picker { position: relative; }
+    .version-picker > .btn { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .version-menu { position: absolute; top: calc(100% + 3px); right: 0; z-index: 1000; display: flex; flex-direction: column; min-width: 260px; max-width: min(420px, 90vw); max-height: 340px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .version-menu.up { top: auto; bottom: calc(100% + 3px); }
+    .version-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 6px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+    .versions-all-label { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; font-weight: 650; cursor: pointer; }
+    .version-menu input { width: 16px; height: 16px; min-width: 16px; margin: 0; padding: 0; accent-color: var(--resp-accent); cursor: pointer; }
+    .version-menu-head .icon-action { min-height: 30px; }
+    .version-list { overflow: auto; margin: 0; padding: 0; list-style: none; }
+    .version-list li { display: flex; align-items: center; gap: 4px; padding: 0 0 0 8px; border-radius: 4px; }
+    .version-list li:hover, .version-list li.viewing { background: var(--green-soft); }
+    .version-list button { flex: 1; overflow: hidden; padding: 6px 8px; border: 0; background: transparent; color: var(--ink); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .icon-action .count:empty { display: none; }
+    .icon-action .count { margin-left: 4px; font-size: 12px; }
     #downloadFormat { appearance: none; min-height: 36px; padding: 2px 14px; border: 1px solid var(--resp-accent); border-radius: 4px; background: var(--resp-accent); color: #fff; font-size: 19px; font-weight: 800; text-align: center; cursor: pointer; }
     #downloadFormat:hover:not(:disabled) { filter: brightness(1.12); }
     #downloadFormat:disabled { opacity: .5; cursor: default; }
@@ -242,6 +259,8 @@
       #url { flex-basis: 100%; order: 1; }
       .tabs, .tab-content, .response-head { padding-left: 12px; padding-right: 12px; }
       .response-body { padding: 14px 12px; }
+      .response-actions { flex-wrap: wrap; }
+      .version-menu { right: auto; left: 0; }
       .kv-row { grid-template-columns: 20px minmax(65px, 1fr) minmax(80px, 1.4fr) 28px; gap: 5px; }
     }
     @media (max-width: 480px) {
@@ -279,14 +298,13 @@
     </header>
     <div class="layout">
       <aside>
-        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder">+ Folder</button><input type="file" id="importInput" webkitdirectory hidden></div>
+        <div class="side-head"><strong>Collections</strong><button class="btn" id="addNew" title="Create a folder or a request" aria-haspopup="true">+ New ▾</button><input type="file" id="importInput" webkitdirectory hidden></div>
         <div class="side-search"><input id="treeSearch" type="search" placeholder="Search requests" aria-label="Search requests"></div>
         <div id="tree"></div>
       </aside>
       <div class="splitter vertical" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize collections sidebar" tabindex="0"></div>
       <main>
         <div class="request-bar" id="requestBar">
-          <button class="btn" id="newRequest">New request</button>
           <select id="method" aria-label="HTTP method">
             <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
           </select>
@@ -313,7 +331,16 @@
             <span class="metric">Time <strong id="timeMetric">–</strong></span>
             <span class="metric">Size <strong id="sizeMetric">–</strong></span>
             <div class="response-actions">
-              <select id="responseVersions" aria-label="Saved response versions" disabled><option value="">Saved versions</option></select>
+              <div class="version-picker">
+                <button class="btn" id="responseVersions" type="button" aria-haspopup="true" aria-expanded="false" title="Saved response versions" disabled>Saved versions ▾</button>
+                <div class="version-menu" id="versionsMenu" hidden>
+                  <div class="version-menu-head">
+                    <label class="versions-all-label"><input type="checkbox" id="versionsAll"> Select all</label>
+                    <button class="btn icon-action" id="deleteResponseButton" type="button" title="Delete the ticked saved versions" aria-label="Delete the ticked saved versions" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span class="count" id="deleteCount"></span></button>
+                  </div>
+                  <ul class="version-list" id="versionsList"></ul>
+                </div>
+              </div>
               <button class="btn" id="saveResponseButton" title="Save this response as a new version (v1, v2, …)" disabled>Save</button>
               <button class="btn" id="copyButton" disabled>Copy</button>
               <select id="downloadFormat" aria-label="Download response body" title="Download response body as JSON or Text" disabled><option value="" hidden>⤓</option><option value="json">JSON</option><option value="text">Text</option></select>
@@ -350,10 +377,11 @@
   </dialog>
   <dialog id="saveDialog">
     <form method="dialog" id="saveForm">
-      <div class="dialog-head"><h2>Save request</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <div class="dialog-head"><h2 id="saveTitle">Save request</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="dialog-content">
         <label class="field"><span>Folder</span><select id="saveFolder" required></select></label>
         <label class="field"><span>Request name</span><input id="saveName" maxlength="60" required></label>
+        <p class="dialog-error" id="saveError" role="alert"></p>
       </div>
       <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmSave" value="default">Save request</button></div>
     </form>
@@ -431,7 +459,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const state = { tree: {}, requestTab: 'params', responseTab: 'body', folder: '', name: '', response: null, expanded: {}, editorModes: { params: 'rows', headers: 'rows' },
-      body: { type: 'none', text: '', form: [] }, auth: { type: 'tokenbox' }, savedSnapshot: '', controller: null, view: 'pretty', search: '', searchIndex: -1, envs: null };
+      body: { type: 'none', text: '', form: [] }, auth: { type: 'tokenbox' }, savedSnapshot: '', responseIsError: false, draftId: 0, versions: [], viewingVersion: '', checkedVersions: new Set(), view: 'pretty', search: '', searchIndex: -1, envs: null };
     const requestContent = $('requestContent');
 
     async function api(path, options = {}) {
@@ -695,27 +723,102 @@
       document.title = dirty ? '● MinMan' : 'MinMan';
     }
 
-    function clearRequest() {
-      state.folder = ''; state.name = ''; $('method').value = 'GET'; $('url').value = '';
-      savedRows.params = []; savedRows.headers = [];
-      state.body = { type: 'none', text: '', form: [] }; state.auth = { type: 'tokenbox' };
-      state.response = null; $('statusBadge').textContent = 'Ready'; $('statusBadge').className = 'status';
+    // Each request's last response, kept in memory only: it lasts until the tab is closed or refreshed.
+    // Keys are "folder\nname"; a request that was never saved gets a "draft\n<n>" key while it is open.
+    const responseMemory = new Map(); // key -> { response, isError, badge, viewingVersion }
+    const pendingSends = new Map(); // key -> { key, controller } for requests still waiting for a response
+    let draftNumber = 0;
+    function requestKey(folder = state.folder, name = state.name) { return name ? `${folder}\n${name}` : `draft\n${state.draftId}`; }
+    function keyFolder(key) { return key.startsWith('draft\n') ? null : key.slice(0, key.indexOf('\n')); }
+    // rename(key) returns the new key, the same key, or null to forget it.
+    function rekeyResponses(rename) {
+      for (const [key, entry] of [...responseMemory]) {
+        const next = rename(key);
+        if (next !== key) { responseMemory.delete(key); if (next) responseMemory.set(next, entry); }
+      }
+      for (const [key, job] of [...pendingSends]) {
+        const next = rename(key);
+        if (next !== key) { pendingSends.delete(key); job.key = next; if (next) pendingSends.set(next, job); }
+      }
+    }
+    function inFolder(key, folder) { const owner = keyFolder(key); return owner !== null && (owner === folder || owner.startsWith(`${folder}/`)); }
+    function rememberResponse() {
+      if (state.response) responseMemory.set(requestKey(), { response: state.response, isError: state.responseIsError, badge: $('statusBadge').textContent, viewingVersion: state.viewingVersion });
+      else responseMemory.delete(requestKey());
+    }
+    function resetResponsePanel() {
+      state.response = null; state.responseIsError = false; $('statusBadge').textContent = 'Ready'; $('statusBadge').className = 'status';
       $('timeMetric').textContent = '–'; $('sizeMetric').textContent = '–'; $('responseOutput').textContent = 'Send a request to view its response.';
       $('responseOutput').classList.add('empty'); $('copyButton').disabled = $('downloadFormat').disabled = true;
       $('saveResponseButton').disabled = true;
+    }
+    // Shows what the open request last got (or that it is still waiting). Returns the saved version it was showing.
+    function showRememberedResponse() {
+      const key = requestKey(); const entry = responseMemory.get(key); const waiting = pendingSends.has(key);
+      if (waiting) {
+        resetResponsePanel(); $('statusBadge').textContent = 'Sending…';
+        $('responseOutput').textContent = 'Waiting for response…'; $('responseOutput').classList.remove('empty');
+      } else if (entry) {
+        showResponse(entry.response, entry.isError); $('statusBadge').textContent = entry.badge;
+        if (entry.viewingVersion) $('saveResponseButton').disabled = true;
+      } else resetResponsePanel();
+      setSending(waiting);
+      return waiting ? '' : entry?.viewingVersion || '';
+    }
+    function leaveDraft() { if (!state.name) { rekeyResponses((key) => (key === requestKey() ? null : key)); } }
+
+    function clearRequest() {
+      leaveDraft(); draftNumber += 1; state.draftId = draftNumber;
+      state.folder = ''; state.name = ''; $('method').value = 'GET'; $('url').value = '';
+      savedRows.params = []; savedRows.headers = [];
+      state.body = { type: 'none', text: '', form: [] }; state.auth = { type: 'tokenbox' };
+      showRememberedResponse();
       showNotice(); renderRequestEditor('params', []); renderTree(); loadVersions(); markSaved();
     }
 
     async function loadVersions(select = '') {
-      const picker = $('responseVersions');
-      picker.replaceChildren(new Option('Saved versions', ''));
-      picker.disabled = true;
+      state.versions = []; state.viewingVersion = ''; state.checkedVersions = new Set(); renderVersions();
       if (!state.folder || !state.name) return;
       try {
-        const versions = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}`);
-        versions.forEach(({ version, file }) => picker.append(new Option(`v${version} — ${file}`, String(version))));
-        picker.disabled = !versions.length;
-        picker.value = String(select);
+        state.versions = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}`);
+        state.viewingVersion = state.versions.some(({ version }) => String(version) === String(select)) ? String(select) : '';
+        renderVersions();
+      } catch (error) { showNotice(error.message); }
+    }
+
+    // Tick boxes choose versions to delete; clicking a version's name shows it.
+    function updateVersionControls() {
+      const versions = state.versions; const checked = state.checkedVersions.size;
+      const viewing = versions.find(({ version }) => String(version) === state.viewingVersion);
+      $('responseVersions').textContent = `${viewing ? `v${viewing.version} — ${viewing.file}` : 'Saved versions'} ▾`;
+      $('responseVersions').disabled = !versions.length;
+      if (!versions.length) closeVersionsMenu();
+      $('versionsAll').checked = versions.length > 0 && checked === versions.length;
+      $('versionsAll').indeterminate = checked > 0 && checked < versions.length;
+      $('deleteResponseButton').disabled = !checked;
+      $('deleteCount').textContent = checked ? String(checked) : '';
+    }
+    function renderVersions() {
+      updateVersionControls();
+      $('versionsList').replaceChildren(...state.versions.map(({ version, file }) => {
+        const value = String(version); const item = document.createElement('li');
+        item.classList.toggle('viewing', value === state.viewingVersion);
+        const box = document.createElement('input'); box.type = 'checkbox'; box.checked = state.checkedVersions.has(value);
+        box.setAttribute('aria-label', `Select v${version} for deletion`);
+        box.addEventListener('change', () => { if (box.checked) state.checkedVersions.add(value); else state.checkedVersions.delete(value); updateVersionControls(); });
+        const open = document.createElement('button'); open.type = 'button'; open.textContent = `v${version} — ${file}`; open.title = 'Show this saved response';
+        open.addEventListener('click', () => { closeVersionsMenu(); showVersion(value); });
+        item.append(box, open); return item;
+      }));
+    }
+    function closeVersionsMenu() { $('versionsMenu').hidden = true; $('responseVersions').setAttribute('aria-expanded', 'false'); }
+    async function showVersion(version) {
+      try {
+        const record = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?version=${version}`);
+        showResponse(record.response);
+        state.viewingVersion = version; renderVersions();
+        $('saveResponseButton').disabled = true; rememberResponse();
+        showNotice(`Showing saved v${record.version} from ${record.saved_at}.`);
       } catch (error) { showNotice(error.message); }
     }
 
@@ -753,7 +856,7 @@
           ['⤓ Download', () => { const link = document.createElement('a'); link.href = `/api/export/${folderUrl(folder)}`; link.download = ''; link.click(); }],
           ['× Delete', async () => {
             if (!confirm(`Delete folder "${folder}" and all its requests?`)) return;
-            try { await api(`/api/folders/${folderUrl(folder)}`, { method: 'DELETE' }); if (state.folder === folder || state.folder.startsWith(`${folder}/`)) clearRequest(); await loadTree(); }
+            try { await api(`/api/folders/${folderUrl(folder)}`, { method: 'DELETE' }); rekeyResponses((key) => (inFolder(key, folder) ? null : key)); if (state.folder === folder || state.folder.startsWith(`${folder}/`)) clearRequest(); await loadTree(); }
             catch (error) { showNotice(error.message); }
           }],
         ])));
@@ -774,7 +877,7 @@
               ['⇄ Move', () => openMoveDialog(folder, saved.name)],
               ['× Delete', async () => {
                 if (!confirm(`Delete request "${saved.name}"?`)) return;
-                try { await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(saved.name)}`, { method: 'DELETE' }); if (state.folder === folder && state.name === saved.name) clearRequest(); await loadTree(); }
+                try { await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(saved.name)}`, { method: 'DELETE' }); rekeyResponses((key) => (key === requestKey(folder, saved.name) ? null : key)); if (state.folder === folder && state.name === saved.name) clearRequest(); await loadTree(); }
                 catch (error) { showNotice(error.message); }
               }],
             ])));
@@ -829,19 +932,20 @@
     async function loadRequest(folder, name) {
       try {
         const data = await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`);
+        leaveDraft();
         state.folder = folder; state.name = name; $('method').value = data.method || 'GET'; $('url').value = data.url || '';
         savedRows.params = normalizeRows(data.params); savedRows.headers = normalizeRows(data.headers);
         const legacyType = !data.body ? 'none' : (() => { try { JSON.parse(data.body); return 'json'; } catch { return 'text'; } })();
         state.body = { type: data.body_type || legacyType, text: data.body || '', form: data.form || [] };
         state.auth = data.auth || { type: 'tokenbox' };
         syncUrlParams();
-        renderRequestEditor('params', savedRows.params); showNotice(); renderTree(); loadVersions(); markSaved();
-        $('saveResponseButton').disabled = true;
+        renderRequestEditor('params', savedRows.params); showNotice(); renderTree(); markSaved();
+        loadVersions(showRememberedResponse());
       } catch (error) { showNotice(error.message); }
     }
 
     function showResponse(data, isError = false) {
-      state.response = data;
+      state.response = data; state.responseIsError = isError;
       const badge = $('statusBadge');
       badge.textContent = isError ? 'Error' : `${data.status} ${data.reason || ''}`;
       badge.className = `status ${isError ? 'bad' : data.status < 300 ? 'ok' : data.status < 500 ? 'warn' : 'bad'}`;
@@ -970,27 +1074,37 @@
     }
 
     async function sendRequest() {
-      if (state.controller) return;
+      if (pendingSends.has(requestKey())) return;
       syncUrlParams();
       const data = requestData();
       if (!data.url) { showNotice('Enter a request URL.'); return; }
       showNotice(); $('statusBadge').textContent = 'Sending…'; $('statusBadge').className = 'status'; $('responseOutput').textContent = 'Waiting for response…';
       const expires = (data.auth.type || 'tokenbox') === 'tokenbox' && tokenExpiry($('tokenInput').value);
       if (expires && expires < Date.now()) showNotice(`Token expired at ${new Date(expires).toLocaleString()}. Sending anyway.`);
-      state.controller = new AbortController(); setSending(true);
+      // The response belongs to the request that sent it, even if another request is open when it arrives.
+      const job = { key: requestKey(), controller: new AbortController() };
+      pendingSends.set(job.key, job); setSending(true);
+      let entry;
       try {
-        const result = await api('/api/send', { method: 'POST', signal: state.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
-        showResponse(result);
-        $('responseVersions').value = '';
+        const result = await api('/api/send', { method: 'POST', signal: job.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
+        entry = { response: result, isError: false, badge: `${result.status} ${result.reason || ''}` };
       } catch (error) {
-        if (error.name === 'AbortError') { showResponse({ error: 'Request cancelled.' }, true); $('statusBadge').textContent = 'Cancelled'; }
-        else showResponse({ error: error.message }, true);
-      } finally {
-        state.controller = null; setSending(false);
+        entry = error.name === 'AbortError'
+          ? { response: { error: 'Request cancelled.' }, isError: true, badge: 'Cancelled' }
+          : { response: { error: error.message }, isError: true, badge: 'Error' };
+      }
+      if (job.key) pendingSends.delete(job.key);
+      if (!job.key) return; // the request was deleted while it was being sent
+      if (job.key === requestKey()) {
+        showResponse(entry.response, entry.isError); $('statusBadge').textContent = entry.badge;
+        state.viewingVersion = ''; renderVersions(); setSending(false); rememberResponse();
+      } else if (!job.key.startsWith('draft\n')) {
+        responseMemory.set(job.key, { ...entry, viewingVersion: '' });
       }
     }
 
-    async function openSaveDialog() {
+    // creating: true when it comes from New → Request (create a blank request instead of saving the open one).
+    async function openSaveDialog({ creating = false, folder = state.folder } = {}) {
       if (!Object.keys(state.tree).length) {
         try { await api('/api/folders', { method: 'POST', body: JSON.stringify({ name: 'Untitled' }) }); await loadTree(); }
         catch (error) { showNotice(error.message); return; }
@@ -998,9 +1112,14 @@
       const folders = Object.keys(state.tree);
       const select = $('saveFolder'); select.replaceChildren();
       folders.forEach((folder) => { const option = document.createElement('option'); option.value = folder; option.textContent = folder.replaceAll('/', ' / '); select.append(option); });
-      if (state.folder && folders.includes(state.folder)) select.value = state.folder;
-      $('saveName').value = state.name || '';
+      if (folder && folders.includes(folder)) select.value = folder;
+      state.creatingRequest = creating;
+      $('saveTitle').textContent = creating ? 'New request' : 'Save request';
+      $('confirmSave').textContent = creating ? 'Create request' : 'Save request';
+      $('saveName').value = creating ? uniqueRequestName(select.value, 'New request') : state.name || '';
+      $('saveError').textContent = '';
       $('saveDialog').showModal();
+      if (creating) $('saveName').select();
     }
 
     function openFolderDialog(parent = '') {
@@ -1017,16 +1136,25 @@
     async function saveRequestTo(folder, name) {
       syncUrlParams();
       await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify(requestData()) });
+      const oldKey = requestKey(); const newKey = requestKey(folder, name);
+      if (oldKey !== newKey) {
+        if (!state.name) rekeyResponses((key) => (key === oldKey ? newKey : key));
+        else if (responseMemory.has(oldKey)) responseMemory.set(newKey, { ...responseMemory.get(oldKey), viewingVersion: '' });
+      }
       state.folder = folder; state.name = name; await loadTree(); loadVersions(); markSaved(); showNotice('Request saved.');
+      setSending(pendingSends.has(newKey));
       $('saveResponseButton').disabled = !state.response || Boolean(state.response.error);
     }
     $('saveForm').addEventListener('submit', async (event) => {
       if (event.submitter?.id !== 'confirmSave') return;
       event.preventDefault();
       const folder = $('saveFolder').value; const name = $('saveName').value.trim();
-      if (!validName(name)) { showNotice('Use a request name with letters, numbers, spaces, dots, underscores or hyphens.'); return; }
-      try { await saveRequestTo(folder, name); $('saveDialog').close(); }
-      catch (error) { showNotice(error.message); }
+      if (!validName(name)) { $('saveError').textContent = 'Use a request name with letters, numbers, spaces, dots, underscores or hyphens.'; return; }
+      if (state.creatingRequest && (state.tree[folder] || []).some((saved) => saved.name.toLowerCase() === name.toLowerCase())) {
+        $('saveError').textContent = `"${name}" already exists in ${folder.replaceAll('/', ' / ')}. Choose another name.`; return;
+      }
+      try { await saveRequestTo(folder, name); $('saveDialog').close(); if (state.creatingRequest) showNotice(`Created "${name}" in ${folder.replaceAll('/', ' / ')}.`); }
+      catch (error) { $('saveError').textContent = error.message; }
     });
     async function quickSave() {
       if (!state.name) { openSaveDialog(); return; }
@@ -1038,15 +1166,37 @@
       event.preventDefault();
       try {
         const data = await api('/api/parse-curl', { method: 'POST', body: JSON.stringify({ curl: $('curlInput').value }) });
+        // Always save as a new request so the request that is open now is never overwritten.
+        let folder = state.folder && state.tree[state.folder] ? state.folder : Object.keys(state.tree)[0];
+        if (!folder) { await api('/api/folders', { method: 'POST', body: JSON.stringify({ name: 'Imported' }) }); await loadTree(); folder = 'Imported'; }
+        const name = uniqueRequestName(folder, curlRequestName(data.method, data.url));
+        clearRequest();
         $('method').value = data.method; $('url').value = data.url;
         if (data.token) { $('tokenInput').value = data.token; localStorage.setItem(envKey('token'), data.token); renderTokenExpiry(); }
         savedRows.params = normalizeRows(data.params); savedRows.headers = normalizeRows(data.headers);
         state.body = { type: data.body_type || 'none', text: data.body || '', form: [] };
         state.auth = { type: 'tokenbox' };
         syncUrlParams();
-        renderRequestEditor('headers', savedRows.headers); $('curlDialog').close(); showNotice(); updateDirty();
+        renderRequestEditor('headers', savedRows.headers);
+        state.expanded[folder] = true;
+        await saveRequestTo(folder, name);
+        $('curlDialog').close(); $('curlInput').value = '';
+        showNotice(`Imported as "${name}" in ${folder.replaceAll('/', ' / ')}.`);
       } catch (error) { showNotice(error.message); }
     });
+    function curlRequestName(method, url) {
+      const path = String(url || '').split(/[?#]/)[0].replace(/^[a-z]+:\/\/[^/]*/i, '');
+      const last = path.split('/').filter(Boolean).pop() || 'request';
+      let segment = last; try { segment = decodeURIComponent(last); } catch { /* keep it encoded */ }
+      const name = `${method} ${segment}`.replace(/[^A-Za-z0-9 _.-]+/g, ' ').replaceAll('..', '.').replace(/\s+/g, ' ').trim().slice(0, 50);
+      return validName(name) ? name : 'Imported request';
+    }
+    function uniqueRequestName(folder, base) {
+      const taken = new Set((state.tree[folder] || []).map((saved) => saved.name.toLowerCase()));
+      let name = base; let number = 2;
+      while (taken.has(name.toLowerCase())) { name = `${base.slice(0, 55)} ${number}`; number += 1; }
+      return name;
+    }
 
     function variableRow(key = '', value = '') {
       const row = kvRow(key, value); row.classList.add('variable-row'); return row;
@@ -1117,9 +1267,11 @@
       if (!validName(newName)) { showNotice('Use a name with letters, numbers, spaces, dots, underscores or hyphens.'); return; }
       try {
         const result = await api('/api/rename', { method: 'POST', body: JSON.stringify({ kind, folder, name, new_name: newName }) });
+        if (kind === 'request') rekeyResponses((key) => (key === requestKey(folder, name) ? requestKey(result.folder ?? folder, result.name) : key));
         if (kind === 'request' && state.folder === folder && state.name === name) state.name = result.name;
         if (kind === 'folder') {
           const moved = (path) => (path === folder ? result.folder : path.startsWith(`${folder}/`) ? result.folder + path.slice(folder.length) : path);
+          rekeyResponses((key) => (inFolder(key, folder) ? moved(keyFolder(key)) + key.slice(key.indexOf('\n')) : key));
           if (state.folder) state.folder = moved(state.folder);
           state.expanded = Object.fromEntries(Object.entries(state.expanded).map(([path, open]) => [moved(path), open]));
         }
@@ -1133,7 +1285,10 @@
     $('responseTabs').addEventListener('click', (event) => {
       const button = event.target.closest('[data-tab]'); if (button) setResponseTab(button.dataset.tab);
     });
-    $('addFolder').addEventListener('click', () => openFolderDialog());
+    $('addNew').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
+      ['Folder…', () => openFolderDialog()],
+      ['Request…', () => { const folder = state.folder; clearRequest(); openSaveDialog({ creating: true, folder }); }],
+    ]));
     $('folderForm').addEventListener('submit', async (event) => {
       if (event.submitter?.id !== 'confirmFolder') return;
       event.preventDefault();
@@ -1148,7 +1303,6 @@
       }
       catch (error) { showNotice(error.message); }
     });
-    $('newRequest').addEventListener('click', clearRequest);
     // Non-submit close buttons so Enter in a dialog triggers its confirm button, not ×.
     document.querySelectorAll('dialog button[value="cancel"]').forEach((button) => {
       button.type = 'button';
@@ -1170,6 +1324,7 @@
       const { folder, name } = state.moving; const target = $('moveTarget').value;
       try {
         await api('/api/move', { method: 'POST', body: JSON.stringify({ folder, name, target }) });
+        rekeyResponses((key) => (key === requestKey(folder, name) ? requestKey(target, name) : key));
         if (state.folder === folder && state.name === name) state.folder = target;
         state.expanded[target] = true;
         $('moveDialog').close(); await loadTree(); loadVersions(); showNotice(`Moved "${name}" to ${target}.`);
@@ -1180,17 +1335,40 @@
       if (!state.response || !state.name) return;
       try {
         const saved = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}`, { method: 'POST', body: JSON.stringify(state.response) });
-        await loadVersions(saved.version); showNotice(`Response saved as ${saved.file}.`);
+        await loadVersions(saved.version); rememberResponse(); showNotice(`Response saved as ${saved.file}.`);
       } catch (error) { showNotice(error.message); }
     });
-    $('responseVersions').addEventListener('change', async () => {
-      const version = $('responseVersions').value;
-      if (!version) return;
+    $('responseVersions').addEventListener('click', () => {
+      const menu = $('versionsMenu'); menu.hidden = !menu.hidden;
+      if (!menu.hidden) {
+        // Open upwards when the list would not fit below the button.
+        menu.classList.remove('up');
+        const below = window.innerHeight - $('responseVersions').getBoundingClientRect().bottom;
+        menu.classList.toggle('up', menu.offsetHeight > below - 8 && $('responseVersions').getBoundingClientRect().top > below);
+      }
+      $('responseVersions').setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', (event) => { if (!event.target.closest('.version-picker')) closeVersionsMenu(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeVersionsMenu(); });
+    $('versionsAll').addEventListener('change', () => {
+      state.checkedVersions = new Set($('versionsAll').checked ? state.versions.map(({ version }) => String(version)) : []);
+      renderVersions();
+    });
+    $('deleteResponseButton').addEventListener('click', async () => {
+      const versions = state.versions.map(({ version }) => String(version)).filter((version) => state.checkedVersions.has(version));
+      if (!versions.length || !state.name) return;
+      const label = versions.map((version) => `v${version}`).join(', ');
+      if (!confirm(`Delete ${versions.length} saved response${versions.length === 1 ? '' : 's'} (${label}) of "${state.name}"?`)) return;
       try {
-        const record = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?version=${version}`);
-        showResponse(record.response);
-        $('saveResponseButton').disabled = true;
-        showNotice(`Showing saved v${record.version} from ${record.saved_at}.`);
+        const query = versions.map((version) => `version=${encodeURIComponent(version)}`).join('&');
+        await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?${query}`, { method: 'DELETE' });
+        const viewing = state.viewingVersion;
+        if (viewing && versions.includes(viewing)) {
+          resetResponsePanel(); // the response on screen was one of the deleted versions
+        }
+        closeVersionsMenu();
+        await loadVersions(versions.includes(viewing) ? '' : viewing); rememberResponse();
+        showNotice(`Deleted ${label}.`);
       } catch (error) { showNotice(error.message); }
     });
 
@@ -1235,12 +1413,12 @@
       const blob = new Blob([$('exportCurlText').value], { type: 'text/plain' });
       const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${state.name || 'request'}.curl.txt`; link.click(); URL.revokeObjectURL(link.href);
     });
-    $('sendButton').addEventListener('click', () => (state.controller ? state.controller.abort() : sendRequest()));
+    $('sendButton').addEventListener('click', () => { const job = pendingSends.get(requestKey()); if (job) job.controller.abort(); else sendRequest(); });
     $('url').addEventListener('change', syncUrlParams);
     $('url').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) sendRequest(); });
     document.addEventListener('keydown', (event) => {
       if (document.querySelector('dialog[open]')) return;
-      if (event.key === 'Escape' && state.controller) { state.controller.abort(); return; }
+      if (event.key === 'Escape' && pendingSends.has(requestKey())) { pendingSends.get(requestKey()).controller.abort(); return; }
       if (!(event.ctrlKey || event.metaKey)) return;
       if (event.key === 'Enter') { event.preventDefault(); sendRequest(); }
       else if (event.key.toLowerCase() === 's') { event.preventDefault(); quickSave(); }

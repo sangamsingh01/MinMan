@@ -1,6 +1,6 @@
 import json
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 import requests
 
@@ -57,6 +57,8 @@ def example(schema, spec, depth=0):
     for key in ("example", "default"):
         if key in schema:
             return schema[key]
+    if isinstance(schema.get("examples"), list) and schema["examples"]:
+        return schema["examples"][0]
     if schema.get("enum"):
         return schema["enum"][0]
     if schema.get("allOf"):
@@ -65,6 +67,9 @@ def example(schema, spec, depth=0):
             value = example(part, spec, depth + 1)
             if isinstance(value, dict):
                 merged.update(value)
+        # Properties declared next to allOf belong to the same object.
+        for name, prop in schema.get("properties", {}).items():
+            merged[name] = example(prop, spec, depth + 1)
         return merged
     for key in ("oneOf", "anyOf"):
         if schema.get(key):
@@ -87,6 +92,68 @@ def base_url(spec, spec_url):
     return urljoin(spec_url, base or "/").rstrip("/")
 
 
+def media_example(media, spec):
+    """Example for a parameter or a requestBody media type: example, then examples, then the schema."""
+    media = resolve(media, spec)
+    if not isinstance(media, dict):
+        return None
+    if "example" in media:
+        return media["example"]
+    samples = media.get("examples")
+    for sample in (samples.values() if isinstance(samples, dict) else samples if isinstance(samples, list) else []):
+        sample = resolve(sample, spec)
+        if isinstance(sample, dict) and "value" in sample:
+            return sample["value"]
+        if not isinstance(sample, dict):
+            return sample
+    if "schema" in media:
+        return example(media["schema"], spec)
+    content = media.get("content")
+    if isinstance(content, dict) and content:
+        return media_example(next(iter(content.values())), spec)
+    return example(media, spec)  # Swagger 2 parameters keep type/items/default on the parameter itself.
+
+
+def text(value):
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, (dict, list)):
+        return json.dumps(value)
+    return str(value)
+
+
+def operation_parameters(path_item, operation, spec):
+    """Path-level parameters overridden by operation-level ones with the same name and location."""
+    merged = {}
+    for param in (*path_item.get("parameters", []), *operation.get("parameters", [])):
+        param = resolve(param, spec)
+        if isinstance(param, dict) and param.get("name"):
+            merged[(param["name"], param.get("in"))] = param
+    return list(merged.values())
+
+
+def form_rows(schema, spec, required=()):
+    schema = resolve(schema, spec)
+    values = example(schema, spec)
+    properties = dict(schema.get("properties", {})) if isinstance(schema, dict) else {}
+    for part in (schema.get("allOf", []) if isinstance(schema, dict) else []):
+        part = resolve(part, spec)
+        if isinstance(part, dict):
+            properties.update(part.get("properties", {}))
+            required = (*required, *part.get("required", []))
+    required = {*required, *(schema.get("required", []) if isinstance(schema, dict) else [])}
+    rows = []
+    for name, prop in properties.items():
+        prop = resolve(prop, spec)
+        is_file = isinstance(prop, dict) and (prop.get("format") == "binary" or prop.get("type") == "file")
+        value = values.get(name) if isinstance(values, dict) else None
+        rows.append({"key": name, "value": "" if is_file else text(value), "enabled": name in required or not required,
+                     "type": "file" if is_file else "text"})
+    return rows
+
+
 def convert(spec, spec_url):
     items, used = [], {}
     for path, path_item in spec["paths"].items():
@@ -97,21 +164,45 @@ def convert(spec, spec_url):
             operation = path_item.get(method)
             if not isinstance(operation, dict):
                 continue
-            parameters = [resolve(p, spec) for p in (*path_item.get("parameters", []), *operation.get("parameters", []))]
             rows = {"query": [], "header": []}
-            body = None
-            for param in (p for p in parameters if isinstance(p, dict)):
-                where = param.get("in")
-                if where in rows:
-                    value = param.get("example", example(param.get("schema", param), spec))
-                    rows[where].append({"key": param.get("name", ""), "value": "" if value is None else str(value), "enabled": bool(param.get("required"))})
-                elif where == "body":
+            path_values, cookies, form, form_type = {}, [], [], None
+            body, raw_text = None, False
+            for param in operation_parameters(path_item, operation, spec):
+                where, name = param.get("in"), param["name"]
+                if where == "body":
                     body = example(param.get("schema"), spec)
-            content = resolve(operation.get("requestBody"), spec).get("content", {}) if operation.get("requestBody") else {}
+                    continue
+                value = media_example(param, spec)
+                if where in rows:
+                    rows[where].append({"key": name, "value": text(value), "enabled": bool(param.get("required"))})
+                elif where == "path":
+                    # Fill the URL with the documented example; otherwise leave a {{name}} placeholder to edit.
+                    explicit = any(key in param or key in (resolve(param.get("schema"), spec) or {}) for key in ("example", "examples", "default", "enum"))
+                    path_values[name] = quote(text(value), safe="") if explicit and value is not None else None
+                elif where == "cookie":
+                    cookies.append(f"{name}={text(value)}")
+                elif where == "formData":
+                    is_file = param.get("type") == "file"
+                    form.append({"key": name, "value": "" if is_file else text(value), "enabled": bool(param.get("required")),
+                                 "type": "file" if is_file else "text"})
+                    if is_file or "multipart/form-data" in operation.get("consumes", spec.get("consumes", [])):
+                        form_type = "formdata"
+                    form_type = form_type or "urlencoded"
+            if cookies:
+                rows["header"].append({"key": "Cookie", "value": "; ".join(cookies), "enabled": True})
+            request_body = resolve(operation.get("requestBody"), spec)
+            content = request_body.get("content", {}) if isinstance(request_body, dict) else {}
             json_type = next((kind for kind in content if "json" in kind), None)
             if json_type:
-                media = content[json_type]
-                body = media.get("example", example(media.get("schema"), spec))
+                body = media_example(content[json_type], spec)
+            elif "application/x-www-form-urlencoded" in content or "multipart/form-data" in content:
+                form_type = "urlencoded" if "application/x-www-form-urlencoded" in content else "formdata"
+                media = resolve(content["application/x-www-form-urlencoded" if form_type == "urlencoded" else "multipart/form-data"], spec)
+                form = form_rows(media.get("schema", {}), spec)
+            elif content:
+                body, raw_text = media_example(next(iter(content.values())), spec), True
+                if body is not None and not isinstance(body, str):
+                    body = json.dumps(body, indent=2)
             tag = safe((operation.get("tags") or ["default"])[0], "default")
             name = safe(operation.get("summary") or operation.get("operationId") or f"{method} {path}", method.upper())
             taken = used.setdefault(tag.lower(), set())
@@ -119,11 +210,18 @@ def convert(spec, spec_url):
             while unique.lower() in taken:
                 unique, number = f"{name[:55]} {number}", number + 1
             taken.add(unique.lower())
+            url = re.sub(r"\{([^}]+)\}", lambda match: path_values.get(match.group(1)) or "{{" + match.group(1) + "}}", path)
+            if form_type:
+                body_type, body_text = form_type, ""
+            elif body is not None:
+                body_type = "text" if raw_text else "json"
+                body_text = body if isinstance(body, str) else json.dumps(body, indent=2)
+            else:
+                body_type, body_text = "none", ""
             items.append((tag, unique, {
                 "name": unique, "method": method.upper(),
-                "url": "{{base_url}}" + re.sub(r"\{([^}]+)\}", r"{{\1}}", path),
+                "url": "{{base_url}}" + url,
                 "params": rows["query"], "headers": rows["header"], "auth": {"type": "tokenbox"},
-                "body_type": "json" if body is not None else "none",
-                "body": json.dumps(body, indent=2) if body is not None else "", "form": [],
+                "body_type": body_type, "body": body_text, "form": form,
             }))
     return safe(spec.get("info", {}).get("title"), "API", 50), base_url(spec, spec_url), items

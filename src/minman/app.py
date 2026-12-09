@@ -361,6 +361,23 @@ def save_response(item):
     return jsonify(version=version, file=path.name), 201
 
 
+@app.delete("/api/responses/<path:item>")
+def delete_response(item):
+    try:
+        folder, name = item.rsplit("/", 1)
+        versions = response_versions(folder, name)
+    except (ValueError, TypeError) as exc:
+        return error(exc)
+    # ?version=1&version=3 deletes several versions at once.
+    wanted = set(request.args.getlist("version", type=int))
+    found = [(number, path) for number, path in versions if number in wanted]
+    if not wanted or len(found) != len(wanted):
+        return error("Response version not found.", 404)
+    for _, path in found:
+        path.unlink()
+    return jsonify(deleted=[number for number, _ in found])
+
+
 @app.route("/api/variables", methods=["GET", "PUT"])
 def variables():
     if request.method == "GET":
