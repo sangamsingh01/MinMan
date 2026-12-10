@@ -825,7 +825,8 @@
         $('closeRequestMessage').textContent = unsavedResponse ? 'Save this request before closing? Its unsaved response will also be erased.' : 'Save this request before closing?';
         $('closeRequestError').textContent = ''; $('closeRequestDialog').showModal(); return;
       }
-      if (unsavedResponse) { requestToClose = request; $('closeResponseDialog').showModal(); return; }
+      // A saved request with no pending edits closes without asking, even if its response was not saved.
+      if (unsavedResponse && !request.name) { requestToClose = request; $('closeResponseDialog').showModal(); return; }
       removeOpenRequest(request);
     }
     function removeOpenRequest(request) {

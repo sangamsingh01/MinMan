@@ -77,7 +77,7 @@ def test_browser_close_warns_for_background_edits(page):
     assert not page.is_closed()
 
 
-def test_unsaved_response_warns_before_closing(page):
+def test_saved_request_closes_without_response_warning(page):
     base_url = page.url.rstrip("/")
     assert page.request.post(f"{base_url}/api/folders", data={"name": "Collection"}).ok
     assert page.request.put(f"{base_url}/api/requests/Collection/Saved", data={"method": "GET", "url": "https://example.com/saved"}).ok
@@ -92,10 +92,6 @@ def test_unsaved_response_warns_before_closing(page):
     }""")
     page.locator("#sendButton").click()
     playwright.expect(page.locator("#responseOutput")).to_contain_text("result")
-    page.locator(".open-request.active .icon-btn").click()
-    assert page.locator("#closeResponseDialog").is_visible()
-    page.locator("#keepResponseTab").click()
-    assert page.locator("#responseOutput").inner_text() == "result"
     dialogs = []
     page.once("dialog", lambda dialog: (dialogs.append(dialog.type), dialog.dismiss()))
     page.evaluate("location.reload()")
@@ -103,7 +99,8 @@ def test_unsaved_response_warns_before_closing(page):
     assert dialogs == ["beforeunload"]
     assert not page.is_closed()
     page.locator(".open-request.active .icon-btn").click()
-    page.locator("#closeResponseTab").click()
+    assert page.locator("#closeResponseDialog").is_hidden()
+    assert page.locator("#closeRequestDialog").is_hidden()
     assert page.locator("#url").input_value() == ""
     page.get_by_role("button", name="GET Saved").click()
     playwright.expect(page.locator("#url")).to_have_value("https://example.com/saved")
