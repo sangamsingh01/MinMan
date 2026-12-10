@@ -1,14 +1,16 @@
+import io
 import json
 import shutil
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
 import requests
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_file, send_from_directory
 
-from minman import __version__, storage
+from minman import __version__, openapi, storage
 from minman.curl import parse_curl
-from minman.http_client import RequestError, send
+from minman.http_client import RequestError, clean_token, send
 from minman.storage import (
     NAME_PATTERN, clean_variables, collection_path, copy_name, load_variables,
     read_environments, read_json, request_path, response_versions, safe_name, write_json,
@@ -101,6 +103,76 @@ def delete_folder(folder):
     shutil.rmtree(path)
     shutil.rmtree(collection_path(folder, storage.RESPONSES), ignore_errors=True)
     return jsonify(ok=True)
+
+
+@app.get("/api/export/<path:folder>")
+def export_folder(folder):
+    try:
+        path = collection_path(folder)
+    except ValueError as exc:
+        return error(exc)
+    if not path.is_dir():
+        return error("Folder not found.", 404)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in path.rglob("*.json"):
+            archive.write(file, file.relative_to(path.parent).as_posix())
+    buffer.seek(0)
+    return send_file(buffer, mimetype="application/zip", as_attachment=True, download_name=f"{path.name}.zip")
+
+
+@app.post("/api/import")
+def import_folder():
+    files = (request.get_json(silent=True) or {}).get("files")
+    if not isinstance(files, list) or not files:
+        return error("The folder has no request files.")
+    try:
+        parsed = []
+        for item in files:
+            parts = str(item.get("path", "")).split("/")
+            data = json.loads(item.get("content", ""))
+            if len(parts) < 2 or not parts[-1].endswith(".json") or not isinstance(data, dict):
+                raise ValueError(f"{item.get('path')} is not a request file.")
+            parsed.append(([safe_name(part) for part in parts[:-1]], safe_name(parts[-1][:-5]), data))
+        root = parsed[0][0][0]
+        if (storage.COLLECTIONS / root).exists():
+            root = copy_name(root, lambda candidate: (storage.COLLECTIONS / candidate).exists())
+    except (ValueError, AttributeError, TypeError) as exc:
+        return error(f"Could not import: {exc}")
+    for folders, name, data in parsed:
+        path = storage.COLLECTIONS.joinpath(root, *folders[1:])
+        path.mkdir(parents=True, exist_ok=True)
+        write_json(path / f"{name}.json", {**data, "name": name})
+    return jsonify(folder=root), 201
+
+
+@app.post("/api/import-openapi")
+def import_openapi():
+    data = request.get_json(silent=True) or {}
+    token, header = clean_token(data.get("token")), str(data.get("token_header") or "").strip() or "Authorization_token"
+    headers = {header: f"Bearer {token}" if header.lower() == "authorization" else token} if token else {}
+    try:
+        spec, spec_url = openapi.fetch_spec(str(data.get("url", "")).strip(), headers)
+        title, base_url, items = openapi.convert(spec, spec_url)
+    # RequestException subclasses OSError and sometimes ValueError, so it must be caught first.
+    except requests.RequestException as exc:
+        return error(f"Could not fetch the API docs: {exc}", 502)
+    except (ValueError, AttributeError, TypeError) as exc:
+        return error(f"Could not read the API docs: {exc}")
+    if not items:
+        return error("The API docs have no endpoints.")
+    root, number = title, 1
+    while (storage.COLLECTIONS / root).exists():
+        root, number = f"{title}_copy" if number == 1 else f"{title}_copy{number}", number + 1
+    for tag, name, saved in items:
+        folder = storage.COLLECTIONS / root / tag
+        folder.mkdir(parents=True, exist_ok=True)
+        write_json(folder / f"{name}.json", saved)
+    environments = read_environments()
+    variables = environments["environments"][environments["active"]]
+    variables.setdefault("base_url", base_url)
+    write_json(storage.VARIABLES_FILE, environments)
+    return jsonify(folder=root, count=len(items), base_url=variables["base_url"]), 201
 
 
 @app.get("/api/requests/<path:item>")
@@ -287,6 +359,23 @@ def save_response(item):
         "response": {key: data.get(key) for key in ("status", "reason", "elapsed_ms", "size_bytes", "headers", "body", "is_json", "body_base64")},
     })
     return jsonify(version=version, file=path.name), 201
+
+
+@app.delete("/api/responses/<path:item>")
+def delete_response(item):
+    try:
+        folder, name = item.rsplit("/", 1)
+        versions = response_versions(folder, name)
+    except (ValueError, TypeError) as exc:
+        return error(exc)
+    # ?version=1&version=3 deletes several versions at once.
+    wanted = set(request.args.getlist("version", type=int))
+    found = [(number, path) for number, path in versions if number in wanted]
+    if not wanted or len(found) != len(wanted):
+        return error("Response version not found.", 404)
+    for _, path in found:
+        path.unlink()
+    return jsonify(deleted=[number for number, _ in found])
 
 
 @app.route("/api/variables", methods=["GET", "PUT"])

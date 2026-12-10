@@ -1,7 +1,11 @@
+import io
+import json
+import zipfile
+
 import pytest
 import requests
 
-from minman import __version__
+from minman import __version__, openapi
 from minman.app import app
 from minman.storage import configure
 
@@ -102,6 +106,13 @@ def test_request_lifecycle(client):
     assert client.post("/api/responses/Users/List", json={"status": 200, "body": "x"}).get_json()["version"] == 1
     assert client.post("/api/responses/Users/List", json={"status": 201}).get_json()["version"] == 2
     assert client.get("/api/responses/Users/List?version=2").get_json()["response"]["status"] == 201
+    assert client.post("/api/responses/Users/List", json={"status": 202}).get_json()["version"] == 3
+    assert client.post("/api/responses/Users/List", json={"status": 203}).get_json()["version"] == 4
+    assert client.delete("/api/responses/Users/List?version=3&version=4").get_json() == {"deleted": [3, 4]}
+    assert client.delete("/api/responses/Users/List?version=3").status_code == 404
+    assert client.delete("/api/responses/Users/List?version=1&version=9").status_code == 404
+    assert client.delete("/api/responses/Users/List").status_code == 404
+    assert [item["version"] for item in client.get("/api/responses/Users/List").get_json()] == [1, 2]
 
     assert client.post("/api/rename", json={"kind": "request", "folder": "Users", "name": "List", "new_name": "All"}).get_json() == {"folder": "Users", "name": "All"}
     assert [item["version"] for item in client.get("/api/responses/Users/All").get_json()] == [1, 2]
@@ -114,6 +125,137 @@ def test_request_lifecycle(client):
     assert client.get("/api/responses/People/Admin/All").get_json() == []
     assert client.delete("/api/folders/People").status_code == 200
     assert client.get("/api/tree").get_json() == {}
+
+
+def test_export_and_import_folder(client):
+    client.post("/api/folders", json={"name": "Users"})
+    client.put("/api/requests/Users/List", json={"method": "POST"})
+    exported = client.get("/api/export/Users")
+    assert exported.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(exported.data)) as archive:
+        assert archive.namelist() == ["Users/List.json"]
+
+    files = [{"path": "Users/Sub/Get.json", "content": '{"method": "GET"}'}]
+    assert client.post("/api/import", json={"files": files}).get_json() == {"folder": "Users copy"}
+    assert client.get("/api/tree").get_json()["Users copy/Sub"] == [{"name": "Get", "method": "GET"}]
+    assert client.post("/api/import", json={"files": [{"path": "../x.json", "content": "{}"}]}).status_code == 400
+
+
+OPENAPI = {
+    "openapi": "3.0.0", "info": {"title": "Pet Store"},
+    "paths": {"/pets/{id}": {
+        "parameters": [{"name": "id", "in": "path", "required": True}],
+        "get": {"tags": ["pets"], "summary": "Get pet", "parameters": [{"name": "full", "in": "query", "schema": {"type": "boolean"}}]},
+        "put": {"tags": ["pets"], "operationId": "updatePet", "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pet"}}}}},
+    }},
+    "components": {"schemas": {"Pet": {"type": "object", "properties": {"name": {"type": "string"}, "tags": {"type": "array", "items": {"type": "integer"}}}}}},
+}
+SWAGGER = {"swagger": "2.0", "host": "old.test", "basePath": "/v1", "paths": {"/ping": {"post": {"parameters": [{"in": "body", "name": "b", "schema": {"type": "object", "properties": {"ok": {"type": "boolean"}}}}]}}}}
+
+
+def test_import_openapi(client, monkeypatch):
+    pages = {"https://api.test/docs": "<script>SwaggerUIBundle({url: '/openapi.json'})</script>", "https://api.test/openapi.json": OPENAPI, "https://old.test/spec": SWAGGER}
+
+    class Page:
+        def __init__(self, url):
+            self.body, self.ok = pages.get(url), url in pages
+            self.text = self.body if isinstance(self.body, str) else ""
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            if not isinstance(self.body, dict):
+                raise ValueError("not json")
+            return self.body
+
+    monkeypatch.setattr(requests, "get", lambda url, **kwargs: Page(url))
+    result = client.post("/api/import-openapi", json={"url": "https://api.test/docs"}).get_json()
+    assert result == {"folder": "Pet Store", "count": 2, "base_url": "https://api.test"}
+    assert client.get("/api/tree").get_json()["Pet Store/pets"] == [{"name": "Get pet", "method": "GET"}, {"name": "updatePet", "method": "PUT"}]
+    get_pet = client.get("/api/requests/Pet Store/pets/Get pet").get_json()
+    assert get_pet["url"] == "{{base_url}}/pets/{{id}}"
+    assert get_pet["params"] == [{"key": "full", "value": "false", "enabled": False}]
+    assert client.get("/api/requests/Pet Store/pets/updatePet").get_json()["body"] == '{\n  "name": "string",\n  "tags": [\n    0\n  ]\n}'
+
+    assert client.post("/api/import-openapi", json={"url": "https://api.test/openapi.json"}).get_json()["folder"] == "Pet Store_copy"
+    swagger = client.post("/api/import-openapi", json={"url": "https://old.test/spec"}).get_json()
+    assert swagger == {"folder": "API", "count": 1, "base_url": "https://api.test"}
+    assert client.get("/api/requests/API/default/post ping").get_json()["body"] == '{\n  "ok": false\n}'
+    assert client.post("/api/import-openapi", json={"url": "https://none.test"}).status_code == 400
+
+
+def test_openapi_keeps_every_parameter():
+    spec = {
+        "openapi": "3.0.0",
+        "paths": {"/users/{id}/{slot}": {
+            "parameters": [{"$ref": "#/components/parameters/Id"}, {"name": "slot", "in": "path", "required": True, "schema": {"type": "string"}},
+                           {"name": "page", "in": "query", "schema": {"type": "integer"}}],
+            "get": {"summary": "Get", "parameters": [
+                {"name": "page", "in": "query", "required": True, "schema": {"type": "integer", "default": 2}},
+                {"name": "tags", "in": "query", "schema": {"type": "array", "items": {"type": "string"}}, "examples": {"a": {"value": ["x", "y"]}}},
+                {"name": "X-Trace", "in": "header", "example": "t1"},
+                {"name": "session", "in": "cookie", "schema": {"type": "string", "example": "abc"}},
+            ]},
+            "post": {"summary": "Upload", "requestBody": {"content": {"multipart/form-data": {"schema": {
+                "type": "object", "required": ["file"], "properties": {"file": {"type": "string", "format": "binary"}, "note": {"type": "string"}}}}}}},
+            "put": {"summary": "Put", "requestBody": {"content": {"application/json": {"schema": {
+                "allOf": [{"$ref": "#/components/schemas/Base"}], "properties": {"extra": {"type": "integer"}}}}}}},
+        }},
+        "components": {"parameters": {"Id": {"name": "id", "in": "path", "required": True, "schema": {"type": "integer", "example": 7}}},
+                       "schemas": {"Base": {"type": "object", "properties": {"name": {"type": "string"}}}}},
+    }
+    _, _, items = openapi.convert(spec, "https://api.test/openapi.json")
+    saved = {name: data for _, name, data in items}
+    get = saved["Get"]
+    assert get["url"] == "{{base_url}}/users/7/{{slot}}"
+    assert get["params"] == [{"key": "page", "value": "2", "enabled": True}, {"key": "tags", "value": '["x", "y"]', "enabled": False}]
+    assert get["headers"] == [{"key": "X-Trace", "value": "t1", "enabled": False}, {"key": "Cookie", "value": "session=abc", "enabled": True}]
+    assert saved["Upload"]["body_type"] == "formdata"
+    assert saved["Upload"]["form"] == [{"key": "file", "value": "", "enabled": True, "type": "file"}, {"key": "note", "value": "string", "enabled": False, "type": "text"}]
+    assert json.loads(saved["Put"]["body"]) == {"name": "string", "extra": 0}
+
+    odd = {"openapi": "3.1.0", "paths": {"/files/{path}": {"get": {"parameters": [
+        {"name": "path", "in": "path", "required": True, "example": "a b/c"}, {"name": "q", "in": "query", "examples": ["first", "second"]}]}}}}
+    files = openapi.convert(odd, "https://api.test/openapi.json")[2][0][2]
+    assert files["url"] == "{{base_url}}/files/a%20b%2Fc"
+    assert files["params"] == [{"key": "q", "value": "first", "enabled": False}]
+
+    swagger = {"swagger": "2.0", "paths": {"/login": {"post": {"consumes": ["application/x-www-form-urlencoded"], "parameters": [
+        {"name": "user", "in": "formData", "type": "string", "required": True}, {"name": "remember", "in": "formData", "type": "boolean", "default": True}]}}}}
+    login = openapi.convert(swagger, "https://old.test/spec")[2][0][2]
+    assert login["body_type"] == "urlencoded"
+    assert login["form"] == [{"key": "user", "value": "string", "enabled": True, "type": "text"}, {"key": "remember", "value": "true", "enabled": False, "type": "text"}]
+
+
+def test_openapi_imports_headers():
+    spec = {
+        "openapi": "3.0.0", "security": [{"key": []}],
+        "components": {"securitySchemes": {"key": {"type": "apiKey", "in": "header", "name": "X-API-Key"}, "jwt": {"type": "http", "scheme": "bearer"}}},
+        "paths": {"/items": {
+            "post": {"summary": "Create", "parameters": [{"name": "Accept", "in": "header", "example": "application/xml"}],
+                     "requestBody": {"content": {"application/vnd.api+json": {"schema": {"type": "object"}}}},
+                     "responses": {"201": {"content": {"application/json": {}}}}},
+            "put": {"summary": "Upload", "security": [{"jwt": []}],
+                    "requestBody": {"content": {"multipart/form-data": {"schema": {"type": "object", "properties": {"f": {"type": "string", "format": "binary"}}}}}}},
+        }},
+    }
+    saved = {name: data for _, name, data in openapi.convert(spec, "https://api.test/openapi.json")[2]}
+    assert saved["Create"]["headers"] == [
+        {"key": "Accept", "value": "application/xml", "enabled": False},
+        {"key": "Content-Type", "value": "application/vnd.api+json", "enabled": True},
+        {"key": "X-API-Key", "value": "", "enabled": False},
+    ]
+    assert saved["Upload"]["headers"] == []
+
+    swagger = {"swagger": "2.0", "produces": ["application/xml", "application/json"], "securityDefinitions": {"k": {"type": "apiKey", "in": "header", "name": "X-Key"}},
+               "paths": {"/ping": {"post": {"security": [{"k": []}], "consumes": ["application/xml"],
+                                            "parameters": [{"in": "body", "name": "b", "schema": {"type": "string", "example": "<a/>"}}]}}}}
+    assert openapi.convert(swagger, "https://old.test/spec")[2][0][2]["headers"] == [
+        {"key": "Content-Type", "value": "application/xml", "enabled": True},
+        {"key": "Accept", "value": "application/json", "enabled": True},
+        {"key": "X-Key", "value": "", "enabled": False},
+    ]
 
 
 def test_variables(client, tmp_path):
@@ -158,6 +300,10 @@ def test_send(client, sent):
 def test_send_auth_and_forms(client, sent):
     client.post("/api/send", json={"url": "https://a.test", "token": "Bearer jwt"})
     assert sent[-1]["headers"] == {"Authorization_token": "jwt"}
+    client.post("/api/send", json={"url": "https://a.test", "token": "j w\nt", "token_header": "Authorization"})
+    assert sent[-1]["headers"] == {"Authorization": "Bearer jwt"}
+    client.post("/api/send", json={"url": "https://a.test", "token": "jwt", "headers": [{"key": "X-T", "value": "{{Authorization_token}}"}], "auth": {"type": "none"}})
+    assert sent[-1]["headers"] == {"X-T": "jwt"}
     client.post("/api/send", json={"url": "https://a.test", "auth": {"type": "basic", "username": "u", "password": "p"}})
     assert sent[-1]["headers"] == {"Authorization": "Basic dTpw"}
     client.post("/api/send", json={"url": "https://a.test", "auth": {"type": "apikey", "key": "k", "value": "v", "in": "query"}})

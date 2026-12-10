@@ -35,16 +35,16 @@
     body { margin: 0; min-width: 340px; height: 100vh; color: var(--ink); background: var(--paper); font: 14px/1.45 "Segoe UI", sans-serif; }
     button, input, select, textarea { font: inherit; }
     button { color: inherit; cursor: pointer; }
-    .app { display: grid; grid-template-rows: 58px minmax(0, 1fr) auto; height: 100vh; }
+    .app { display: grid; grid-template-rows: 46px minmax(0, 1fr) auto; height: 100vh; }
     .app-footer { padding: 4px 12px; border-top: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 700 12px/1.3 Georgia, serif; letter-spacing: .04em; text-align: center; user-select: none; }
     .app-footer span { color: var(--green); }
-    .topbar { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
-    .brand { display: flex; align-items: center; gap: 8px; font: 700 21px/1 Georgia, serif; letter-spacing: 0; }
-    .brand-logo { width: 26px; height: 26px; flex: 0 0 26px; }
+    .topbar { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .brand { display: flex; align-items: center; gap: 8px; font: 700 19px/1 Georgia, serif; letter-spacing: 0; }
+    .brand-logo { width: 24px; height: 24px; flex: 0 0 24px; }
     .brand-text span { color: var(--green); }
     .top-spacer { flex: 1; }
     .token-box { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-    .token-box input { width: min(280px, 26vw); }
+    .token-box input { width: min(200px, 18vw); }
     .layout { display: grid; grid-template-columns: var(--sidebar-width, 258px) 6px minmax(0, 1fr); min-height: 0; }
     aside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--side); }
     .splitter { position: relative; z-index: 1; background: #a3b1a2; touch-action: none; user-select: none; }
@@ -52,33 +52,41 @@
     .splitter.vertical { cursor: col-resize; }
     .splitter.vertical::after { position: absolute; top: 50%; left: 1px; width: 4px; height: 42px; border-radius: 2px; background: #65776a; content: ""; transform: translateY(-50%); }
     .splitter.horizontal { flex: 0 0 6px; cursor: row-resize; }
-    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 12px; border-bottom: 1px solid var(--line); }
+    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); }
     .side-head strong { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-    .side-head .btn { min-height: 30px; padding: 4px 10px; font-size: 13px; }
     #tree { overflow: auto; padding: 8px 8px 16px; }
     .folder { margin-top: 2px; }
-    .folder-head, .request-row { display: flex; align-items: center; gap: 2px; min-height: 32px; padding-right: 4px; border-radius: 5px; }
+    .folder-head, .request-row { display: flex; align-items: center; gap: 2px; min-height: 28px; padding-right: 4px; border-radius: 5px; }
     .folder-head:hover, .request-row:hover { background: #c8d2c4; }
     .folder-head .icon-btn, .request-row .icon-btn { display: none; width: 22px; min-width: 22px; height: 24px; font-size: 14px; }
     .folder-head:hover .icon-btn, .request-row:hover .icon-btn, .folder-head:focus-within .icon-btn, .request-row:focus-within .icon-btn { display: inline-block; }
-    .folder-toggle, .request-load { flex: 1; overflow: hidden; border: 0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-    .folder-toggle { padding: 6px 8px; font-weight: 650; }
+    .folder-toggle, .request-load { flex: 1; overflow: hidden; font-size: 13px; border: 0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-toggle { padding: 4px 8px; font-weight: 650; }
     .folder-items, .folder-children { margin-left: 13px; padding-left: 6px; border-left: 1px solid #b4c0b1; }
     .request-row.active { background: var(--green-soft); box-shadow: inset 3px 0 0 var(--green); }
-    .request-load { display: flex; align-items: center; gap: 8px; padding: 6px 8px; color: var(--ink); }
-    .request-method { flex: 0 0 auto; min-width: 46px; padding: 2px 0; border-radius: 3px; font-size: 10px; font-weight: 750; letter-spacing: .03em; text-align: center; color: #fff; background: #6b7a70; }
+    .request-load { display: flex; align-items: center; gap: 7px; padding: 4px 8px; color: var(--ink); }
+    .request-method { flex: 0 0 auto; min-width: 42px; padding: 1px 0; border-radius: 3px; font-size: 9px; font-weight: 750; letter-spacing: .03em; text-align: center; color: #fff; background: #6b7a70; }
     .request-method[data-method="GET"] { background: #2f7a52; }
     .request-method[data-method="POST"] { background: #3b6a92; }
     .request-method[data-method="PUT"] { background: #a26a1f; }
     .request-method[data-method="PATCH"] { background: #7656a0; }
     .request-method[data-method="DELETE"] { background: #b0493a; }
     main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .request-bar { display: flex; gap: 8px; padding: 18px 20px 12px; }
-    input, select, textarea { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); }
+    .open-requests { display: flex; align-items: stretch; min-height: 34px; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .open-request { display: flex; align-items: center; flex: 0 0 auto; max-width: 220px; border-right: 1px solid var(--line); }
+    .open-request.active { background: var(--paper); box-shadow: inset 0 -2px var(--green); }
+    .open-request-label { overflow: hidden; max-width: 170px; padding: 6px 10px; border: 0; background: transparent; text-overflow: ellipsis; white-space: nowrap; }
+    .open-request-dot { flex: 0 0 auto; color: var(--coral); }
+    .open-request .icon-btn { margin-right: 4px; }
+    #newRequest { flex: 0 0 26px; align-self: center; margin: 0 4px; }
+    .request-bar { display: flex; gap: 8px; padding: 8px 20px; }
+    input, select, textarea { min-width: 0; padding: 5px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); }
     input:focus, select:focus, textarea:focus { outline: 2px solid #8fbb9b; outline-offset: 1px; }
-    #method { width: 112px; font-weight: 700; }
+    #method { width: 96px; font-weight: 700; }
     #url { flex: 1; font-family: Consolas, monospace; }
-    .btn { min-height: 36px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); font-weight: 600; }
+    /* Compact request bar: method, URL, Send, Save, Export cURL */
+    input:not([type="checkbox"]):not([type="file"]), select { height: 30px; }
+    .btn { min-height: 30px; padding: 4px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); font-weight: 600; }
     .btn:hover { border-color: #98a897; background: #ffffff; }
     .btn:disabled { opacity: .55; cursor: default; }
     .btn.primary { border-color: var(--green); background: var(--green); color: white; }
@@ -86,25 +94,26 @@
     .btn.subtle { border-color: transparent; background: transparent; color: var(--muted); }
     .btn.danger { color: var(--coral); }
     .btn.disabled-state { border-color: #e8c5bb; background: #fbe7e2; color: var(--coral); }
-    .icon-btn { width: 29px; min-width: 29px; height: 29px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 17px; }
+    .icon-btn { width: 26px; min-width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 16px; }
     .icon-btn:hover { background: #c5cfc1; color: var(--ink); }
     .editor { display: flex; flex: 0 0 240px; flex-direction: column; min-height: 140px; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .tabs { display: flex; align-items: center; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); }
-    .tab { padding: 11px 10px 9px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); }
+    .tab { padding: 6px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); }
     .tab.active { border-bottom-color: var(--green); color: var(--ink); font-weight: 700; }
-    .tab-content { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 12px 20px; }
-    .row-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-    .kv-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) minmax(150px, 2fr) 32px; gap: 8px; margin-bottom: 7px; }
+    .tab-content { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 8px 20px; }
+    .row-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+    .kv-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) minmax(150px, 2fr) 28px; gap: 6px; margin-bottom: 5px; }
     .kv-row input:not([type="checkbox"]) { width: 100%; }
     .kv-row input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; padding: 0; align-self: center; justify-self: center; accent-color: var(--green); }
     #rawInput { width: 100%; min-height: 132px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
     #bodyInput { width: 100%; height: 150px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
     .response { display: flex; flex-direction: column; min-height: 0; flex: 1; background: var(--resp-head); color: var(--resp-ink); }
-    .response-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 56px; padding: 9px 20px; border-bottom: 1px solid var(--resp-line); }
+    .response-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 20px; border-bottom: 1px solid var(--resp-line); }
     .response-title { margin-right: 4px; color: var(--resp-accent); font: 700 16px Georgia, serif; }
     .response .tabs { border-bottom-color: var(--resp-line); }
     .response .tab.active { border-bottom-color: var(--resp-accent); color: var(--resp-ink); }
     .response .btn { border-color: var(--resp-line); background: var(--resp-body); }
+    .response-head .btn { min-height: 26px; padding: 2px 8px; font-size: 12px; }
     .response .btn:hover:not(:disabled) { border-color: #8ea3b8; background: #ffffff; }
     .metric { color: #56677a; font-variant-numeric: tabular-nums; }
     .status { padding: 3px 8px; border-radius: 3px; background: #c9d4e0; font-weight: 700; }
@@ -112,7 +121,26 @@
     .status.warn { background: #fff0d7; color: #875619; }
     .status.bad { background: #fbe7e2; color: #a53e2d; }
     .response-actions { display: flex; gap: 5px; margin-left: auto; }
-    .response-body { flex: 1; min-height: 100px; overflow: auto; padding: 18px 20px; background: var(--resp-body); color: var(--resp-ink); }
+    .icon-action { display: inline-flex; align-items: center; justify-content: center; padding: 0 9px; }
+    .icon-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .response .icon-action:hover:not(:disabled) { color: var(--coral); }
+    .version-picker { position: relative; }
+    .version-picker > .btn { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .version-menu { position: absolute; top: calc(100% + 3px); right: 0; z-index: 1000; display: flex; flex-direction: column; min-width: 260px; max-width: min(420px, 90vw); max-height: 340px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .version-menu.up { top: auto; bottom: calc(100% + 3px); }
+    .version-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 6px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+    .versions-all-label { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; font-weight: 650; cursor: pointer; }
+    .version-menu input { width: 16px; height: 16px; min-width: 16px; margin: 0; padding: 0; accent-color: var(--resp-accent); cursor: pointer; }
+    .version-menu-head .icon-action { min-height: 30px; }
+    .version-list { overflow: auto; margin: 0; padding: 0; list-style: none; }
+    .version-list li { display: flex; align-items: center; gap: 4px; padding: 0 0 0 8px; border-radius: 4px; }
+    .version-list li:hover, .version-list li.viewing { background: var(--green-soft); }
+    .version-list button { flex: 1; overflow: hidden; padding: 6px 8px; border: 0; background: transparent; color: var(--ink); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .icon-action .count:empty { display: none; }
+    .icon-action .count { margin-left: 4px; font-size: 12px; }
+    #downloadFormat svg { width: 16px; height: 16px; stroke-width: 2.2; }
+    #downloadFormat:hover:not(:disabled) { border-color: var(--resp-accent); color: var(--resp-accent); }
+    .response-body { flex: 1; min-height: 100px; overflow: auto; padding: 10px 20px; background: var(--resp-body); color: var(--resp-ink); }
     .response-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 Consolas, monospace; }
     .empty { color: #6f8094; }
     .error-hint { display: block; margin-bottom: 12px; color: var(--coral); font: 700 16px/1.4 "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
@@ -129,7 +157,8 @@
     .field { display: grid; gap: 6px; margin-bottom: 14px; }
     .field label { color: var(--muted); font-size: 12px; font-weight: 700; }
     #curlInput, #exportCurlText { width: 100%; height: 220px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
-    .notice { min-height: 20px; padding: 0 20px 6px; color: var(--coral); }
+    .notice { padding: 0 20px 6px; color: var(--coral); }
+    .notice:empty { display: none; }
     .muted { color: var(--muted); }
     .token-field { position: relative; display: flex; }
     .token-field input { padding-right: 32px; }
@@ -139,25 +168,25 @@
     .token-eye[aria-pressed="true"] .eye-slash { display: inline; }
     .token-expiry { font-size: 12px; white-space: nowrap; }
     .token-expiry:empty { display: none; }
-    .env-select { max-width: 170px; padding: 7px 8px; }
+    .env-select { max-width: 170px; }
     .side-search { padding: 8px 8px 0; }
-    .side-search input { width: 100%; padding: 6px 9px; font-size: 13px; }
+    .side-search input { width: 100%; }
     .dirty-dot { display: none; margin-left: 6px; color: var(--coral); }
     #tree.dirty .request-row.active .dirty-dot { display: inline; }
     .row-tools { gap: 6px; }
     .body-tools > select { margin-right: auto; }
     .kv-row.form-row { grid-template-columns: 24px minmax(90px, 1fr) 84px minmax(140px, 2fr) 32px; }
-    .file-pick { display: flex; align-items: center; min-width: 0; padding: 9px 10px; overflow: hidden; border: 1px dashed var(--line); border-radius: 4px; background: var(--field); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+    .file-pick { display: flex; align-items: center; min-width: 0; height: 30px; padding: 5px 8px; font-size: 13px; overflow: hidden; border: 1px dashed var(--line); border-radius: 4px; background: var(--field); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
     .file-pick input { display: none; }
     .auth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; align-items: start; }
     .auth-grid .muted { grid-column: 1 / -1; margin: 0 0 8px; }
     .btn.cancel { border-color: var(--coral); background: transparent; color: var(--coral); }
     .response .tabs { flex-wrap: wrap; }
-    .view-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 4px 0; }
+    .view-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 2px 0; }
     .view-toggle { display: flex; overflow: hidden; border: 1px solid var(--resp-line); border-radius: 4px; }
     .view-toggle button { padding: 4px 10px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
     .view-toggle button.active { background: var(--resp-accent); color: #fff; }
-    #responseSearch { width: 180px; padding: 5px 8px; font-size: 13px; }
+    #responseSearch { width: 180px; padding: 3px 8px; font-size: 13px; }
     .jt > summary { cursor: pointer; }
     .jt-children { margin-left: 5px; padding-left: 14px; border-left: 1px dotted var(--resp-line); }
     .jt-line { padding-left: 14px; }
@@ -173,6 +202,16 @@
     .env-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
     .env-tools select, .env-tools input { flex: 1 1 160px; }
     .dialog-error { min-height: 18px; margin: 0 0 6px; color: var(--coral); }
+    .token-box .token-header { width: 130px; }
+    .token-note { margin: 0 auto 0 0; align-self: center; }
+    .var-menu { position: fixed; z-index: 1000; min-width: 220px; max-width: 420px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .var-item { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; cursor: pointer; font: 13px Consolas, monospace; white-space: nowrap; }
+    .var-item span { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+    .var-item.active, .var-item:hover { background: var(--green-soft); }
+    .item-menu { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 160px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); box-shadow: 0 8px 24px #0003; }
+    .menu-item { padding: 6px 10px; border: 0; border-radius: 4px; background: transparent; text-align: left; }
+    .menu-item:hover { background: var(--green-soft); }
+    .menu-item.danger { color: var(--coral); }
     [data-theme="dark"] {
       color-scheme: dark;
       --ink: #d4d4d4;
@@ -224,10 +263,12 @@
       .token-box > label, .token-expiry { display: none; }
       .token-box input { width: 32vw; }
       .layout { grid-template-columns: 185px 6px minmax(0, 1fr); }
-      .request-bar { flex-wrap: wrap; padding: 12px; }
+      .request-bar { flex-wrap: wrap; padding: 8px 12px; }
       #url { flex-basis: 100%; order: 1; }
       .tabs, .tab-content, .response-head { padding-left: 12px; padding-right: 12px; }
-      .response-body { padding: 14px 12px; }
+      .response-body { padding: 10px 12px; }
+      .response-actions { flex-wrap: wrap; }
+      .version-menu { right: auto; left: 0; }
       .kv-row { grid-template-columns: 20px minmax(65px, 1fr) minmax(80px, 1.4fr) 28px; gap: 5px; }
     }
     @media (max-width: 480px) {
@@ -238,14 +279,15 @@
       .env-select { max-width: 90px; }
       .kv-row.form-row { grid-template-columns: 20px 1fr 64px 1.4fr 28px; }
       .token-box input { width: 100%; }
-      .topbar .btn { padding: 6px; font-size: 11px; }
+      .token-header { display: none; }
+      .topbar .btn { padding: 3px 6px; font-size: 11px; }
       .layout { grid-template-columns: 138px 6px minmax(0, 1fr); }
-      .side-head { padding: 12px 8px 8px; }
+      .side-head { padding: 8px; }
       .folder-items { padding-left: 7px; }
       .request-method { display: none; }
       .request-bar { gap: 5px; }
       #method { width: 90px; }
-      .btn { padding: 7px 8px; }
+      .btn { padding: 4px 8px; }
       .response-actions { width: 100%; margin-left: 0; }
     }
   </style>
@@ -255,23 +297,23 @@
     <header class="topbar">
       <div class="brand" title="MinMan"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f2a24"/><path d="M13 24V9l6 7 6-7v15" fill="none" stroke="#e3e8df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 24V9l6 7 6-7v15" fill="none" stroke="#1f2a24" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 24V9l6 7 6-7v15" fill="none" stroke="#4cb87a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-text">Min<span>Man</span></span></div>
       <div class="top-spacer"></div>
-      <div class="token-box"><label for="tokenInput">Token</label><span class="token-field"><input id="tokenInput" type="password" autocomplete="off" placeholder="Authorization_token"><button type="button" class="icon-btn token-eye" id="tokenEye" title="Show token" aria-label="Show token" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></span><span class="token-expiry" id="tokenExpiry"></span></div>
+      <div class="token-box"><label for="tokenInput">Token</label><input id="tokenHeader" class="token-header" autocomplete="off" placeholder="Authorization_token" aria-label="Token header name" title="Header the token is sent in (per environment). Use Authorization to send it as Bearer."><span class="token-field"><input id="tokenInput" type="password" autocomplete="off" placeholder="Paste token"><button type="button" class="icon-btn token-eye" id="tokenEye" title="Show token" aria-label="Show token" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></span><span class="token-expiry" id="tokenExpiry"></span></div>
       <select id="envSelect" class="env-select" aria-label="Active environment" title="Active environment"></select>
       <button class="btn" id="variablesButton">Environment variables</button>
-      <button class="btn" id="curlButton">Import cURL</button>
+      <button class="btn" id="importButton" title="Import a folder, a cURL command or OpenAPI / Swagger docs">Import ▾</button>
       <button class="btn" id="themeButton" type="button"></button>
       <button class="btn" id="aboutButton" type="button" title="About MinMan" aria-label="About MinMan">ⓘ</button>
     </header>
     <div class="layout">
       <aside>
-        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder">+ Folder</button></div>
+        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder" title="Create a folder">New folder</button><input type="file" id="importInput" webkitdirectory hidden></div>
         <div class="side-search"><input id="treeSearch" type="search" placeholder="Search requests" aria-label="Search requests"></div>
         <div id="tree"></div>
       </aside>
       <div class="splitter vertical" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize collections sidebar" tabindex="0"></div>
       <main>
+        <div class="open-requests" id="openRequests" aria-label="Open requests"><button class="icon-btn" id="newRequest" type="button" title="New request" aria-label="New request">+</button></div>
         <div class="request-bar" id="requestBar">
-          <button class="btn" id="newRequest">New request</button>
           <select id="method" aria-label="HTTP method">
             <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
           </select>
@@ -294,14 +336,23 @@
         <section class="response">
           <div class="response-head">
             <span class="response-title">Response</span>
-            <span class="status" id="statusBadge">Ready</span>
-            <span class="metric" id="timeMetric"></span>
-            <span class="metric" id="sizeMetric"></span>
+            <span class="metric">Status <span class="status" id="statusBadge">Ready</span></span>
+            <span class="metric">Time <strong id="timeMetric">–</strong></span>
+            <span class="metric">Size <strong id="sizeMetric">–</strong></span>
             <div class="response-actions">
-              <select id="responseVersions" aria-label="Saved response versions" disabled><option value="">Saved versions</option></select>
-              <button class="btn" id="saveResponseButton" disabled>Save response</button>
+              <div class="version-picker">
+                <button class="btn" id="responseVersions" type="button" aria-haspopup="true" aria-expanded="false" title="Saved response versions" disabled>Saved versions ▾</button>
+                <div class="version-menu" id="versionsMenu" hidden>
+                  <div class="version-menu-head">
+                    <label class="versions-all-label"><input type="checkbox" id="versionsAll"> Select all</label>
+                    <button class="btn icon-action" id="deleteResponseButton" type="button" title="Delete the ticked saved versions" aria-label="Delete the ticked saved versions" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span class="count" id="deleteCount"></span></button>
+                  </div>
+                  <ul class="version-list" id="versionsList"></ul>
+                </div>
+              </div>
+              <button class="btn" id="saveResponseButton" title="Save this response as a new version (v1, v2, …)" disabled>Save</button>
               <button class="btn" id="copyButton" disabled>Copy</button>
-              <button class="btn" id="downloadButton" disabled>Download</button>
+              <button class="btn icon-action" id="downloadFormat" type="button" aria-haspopup="true" aria-label="Download response body" title="Download response body as JSON or Text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
             </div>
           </div>
           <div class="tabs" id="responseTabs">
@@ -320,7 +371,26 @@
     </div>
     <footer class="app-footer">Min<span>Man</span></footer>
   </div>
+  <div class="var-menu" id="varMenu" hidden></div>
+  <div class="item-menu" id="itemMenu" hidden></div>
 
+  <dialog id="closeRequestDialog" aria-labelledby="closeRequestTitle">
+    <div class="dialog-head"><h2 id="closeRequestTitle">Unsaved changes</h2></div>
+    <div class="dialog-content"><span id="closeRequestMessage">Save this request before closing?</span><p class="dialog-error" id="closeRequestError" role="alert"></p></div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelCloseRequest">Cancel</button>
+      <button class="btn danger" type="button" id="discardRequest">Discard</button>
+      <button class="btn primary" type="button" id="saveAndCloseRequest">Save</button>
+    </div>
+  </dialog>
+  <dialog id="closeResponseDialog" aria-labelledby="closeResponseTitle">
+    <div class="dialog-head"><h2 id="closeResponseTitle">Unsaved response</h2></div>
+    <div class="dialog-content">Closing this tab will erase its unsaved response.</div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="keepResponseTab">Keep tab</button>
+      <button class="btn danger" type="button" id="closeResponseTab">Close tab</button>
+    </div>
+  </dialog>
   <dialog id="folderDialog">
     <form method="dialog" id="folderForm">
       <div class="dialog-head"><h2>New folder</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
@@ -328,15 +398,16 @@
         <label class="field"><span>Folder name</span><input id="folderName" maxlength="60" required></label>
         <label class="field"><span>Parent folder</span><select id="folderParent"></select></label>
       </div>
-      <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmFolder" value="default">Create folder</button></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="folderImport" style="margin-right: auto" title="Copy an existing folder of requests into MinMan">Import folder…</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmFolder" value="default">Create folder</button></div>
     </form>
   </dialog>
   <dialog id="saveDialog">
     <form method="dialog" id="saveForm">
-      <div class="dialog-head"><h2>Save request</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <div class="dialog-head"><h2 id="saveTitle">Save request</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="dialog-content">
         <label class="field"><span>Folder</span><select id="saveFolder" required></select></label>
         <label class="field"><span>Request name</span><input id="saveName" maxlength="60" required></label>
+        <p class="dialog-error" id="saveError" role="alert"></p>
       </div>
       <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmSave" value="default">Save request</button></div>
     </form>
@@ -356,6 +427,17 @@
       <div class="dialog-head"><h2 id="renameTitle">Rename</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
       <div class="dialog-content"><p class="muted" id="renameSummary"></p><label class="field"><span>New name</span><input id="renameInput" maxlength="60" required></label></div>
       <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmRename" value="default">Rename</button></div>
+    </form>
+  </dialog>
+  <dialog id="openapiDialog">
+    <form method="dialog" id="openapiForm">
+      <div class="dialog-head"><h2>Import OpenAPI / Swagger</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="Close">×</button></div>
+      <div class="dialog-content">
+        <label class="field"><span>Docs or spec URL</span><input id="openapiUrl" type="url" placeholder="https://api.example.com/docs" required></label>
+        <p class="dialog-error" id="openapiError" role="alert"></p>
+        <p class="muted">Creates a folder with one subfolder per tag and adds <code>base_url</code> to the active environment. The token box is sent if the docs need it.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="confirmOpenapi" value="default">Import</button></div>
     </form>
   </dialog>
   <dialog id="exportDialog">
@@ -403,8 +485,11 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const state = { tree: {}, requestTab: 'params', responseTab: 'body', folder: '', name: '', response: null, expanded: {}, editorModes: { params: 'rows', headers: 'rows' },
-      body: { type: 'none', text: '', form: [] }, auth: { type: 'tokenbox' }, savedSnapshot: '', controller: null, view: 'pretty', search: '', searchIndex: -1, envs: null };
+      body: { type: 'none', text: '', form: [] }, auth: { type: 'tokenbox' }, savedSnapshot: '', responseIsError: false, draftId: 0, versions: [], viewingVersion: '', checkedVersions: new Set(), view: 'pretty', search: '', searchIndex: -1, envs: null };
     const requestContent = $('requestContent');
+    const openRequests = [];
+    let activeRequest = null;
+    let requestToClose = null;
 
     async function api(path, options = {}) {
       const response = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
@@ -424,7 +509,7 @@
       const keyInput = document.createElement('input');
       keyInput.placeholder = 'Key'; keyInput.value = key; keyInput.setAttribute('aria-label', 'Key');
       const valueInput = document.createElement('input');
-      valueInput.placeholder = 'Value'; valueInput.value = value; valueInput.setAttribute('aria-label', 'Value');
+      valueInput.placeholder = 'Value'; valueInput.value = value; valueInput.className = 'kv-value'; valueInput.setAttribute('aria-label', 'Value');
       const remove = document.createElement('button');
       remove.className = 'icon-btn'; remove.type = 'button'; remove.textContent = '×'; remove.title = 'Remove row';
       remove.addEventListener('click', () => row.remove());
@@ -432,11 +517,11 @@
       return row;
     }
 
-    function rowsFrom(container) {
+    function rowsFrom(container, includeIncomplete = false) {
       return [...container.querySelectorAll('.kv-row')].map((row) => {
         const inputs = row.querySelectorAll('input:not([type="checkbox"])');
         return { key: inputs[0].value.trim(), value: inputs[1].value, enabled: row.querySelector('input[type="checkbox"]').checked };
-      }).filter((row) => row.key);
+      }).filter((row) => row.key || (includeIncomplete && row.value));
     }
 
     function rowsToRaw(tab, rows) {
@@ -458,7 +543,7 @@
           const separator = line.indexOf(':');
           if (separator < 0) return { key: line.trim(), value: '' };
           return { key: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() };
-        }).filter((row) => row.key);
+        }).filter((row) => row.key || row.value);
       }
       return rows.map((row, index) => ({ ...row, enabled: previousRows[index]?.enabled !== false }));
     }
@@ -489,7 +574,7 @@
       toggleMode.textContent = state.editorModes[tab] === 'raw' ? 'Key/value' : 'Raw';
       toggleMode.addEventListener('click', () => {
         if (state.editorModes[tab] === 'rows') {
-          const currentRows = tab === state.requestTab ? rowsFrom(requestContent) : rows;
+          const currentRows = tab === state.requestTab ? rowsFrom(requestContent, true) : rows;
           savedRows[tab] = currentRows;
           state.editorModes[tab] = 'raw';
           renderRequestEditor(tab, rowsToRaw(tab, currentRows));
@@ -501,6 +586,7 @@
         }
       });
       tools.append(toggleMode);
+      if (tab === 'headers') { const note = mutedText(tokenNote()); note.id = 'tokenNote'; note.classList.add('token-note'); tools.prepend(note); }
       if (state.editorModes[tab] === 'raw') {
         const raw = document.createElement('textarea'); raw.id = 'rawInput';
         raw.placeholder = tab === 'params' ? 'page=1&sort=asc' : 'Accept: application/json\nContent-Type: application/json';
@@ -524,17 +610,18 @@
         auth: readAuth(),
         body_type: body.type,
         body: body.text,
-        form: body.form,
+        form: body.form.filter((row) => row.key).map(({ fileRevision, ...row }) => row),
       };
     }
     const savedRows = { params: [], headers: [] };
-    function readSavedRows(tab) {
-      if (state.requestTab !== tab) return savedRows[tab];
-      return state.editorModes[tab] === 'raw' ? rawToRows(tab, $('rawInput').value, savedRows[tab]) : rowsFrom(requestContent);
+    let fileRevision = 0;
+    function readSavedRows(tab, includeIncomplete = false) {
+      const rows = state.requestTab !== tab ? savedRows[tab] : state.editorModes[tab] === 'raw' ? rawToRows(tab, $('rawInput').value, savedRows[tab]) : rowsFrom(requestContent, true);
+      return includeIncomplete ? rows : rows.filter((row) => row.key);
     }
     function switchRequestTab(tab) {
-      const data = requestData();
-      savedRows.params = data.params; savedRows.headers = data.headers;
+      readBody(); readAuth();
+      savedRows.params = readSavedRows('params', true); savedRows.headers = readSavedRows('headers', true);
       renderRequestEditor(tab, savedRows[tab] || []);
     }
 
@@ -561,7 +648,7 @@
       const [, keyInput, valueInput, remove] = row.children;
       keyInput.classList.add('form-key'); valueInput.classList.add('form-value');
       row.fieldType = data.type === 'file' ? 'file' : 'text';
-      row.file = data.type === 'file' ? { filename: data.filename || '', content: data.content } : null;
+      row.file = data.type === 'file' ? { filename: data.filename || '', content: data.content, revision: data.fileRevision } : null;
       if (!allowFile) return row;
       row.classList.add('form-row');
       const type = document.createElement('select'); type.className = 'form-type'; type.setAttribute('aria-label', 'Field type');
@@ -574,7 +661,7 @@
       fileInput.addEventListener('change', () => {
         const file = fileInput.files[0]; if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => { row.file = { filename: file.name, content: String(reader.result).split(',')[1] || '' }; showName(); updateDirty(); };
+        reader.onload = () => { row.file = { filename: file.name, content: String(reader.result).split(',')[1] || '', revision: ++fileRevision }; showName(); updateDirty(); };
         reader.readAsDataURL(file);
       });
       picker.append(fileInput, fileName); showName();
@@ -587,9 +674,9 @@
       return [...requestContent.querySelectorAll('.kv-row')].map((row) => {
         const key = row.querySelector('.form-key').value.trim();
         const enabled = row.querySelector('input[type="checkbox"]').checked;
-        if ((row.querySelector('.form-type')?.value || row.fieldType) === 'file') return { key, enabled, type: 'file', filename: row.file?.filename || '', content: row.file?.content };
+        if ((row.querySelector('.form-type')?.value || row.fieldType) === 'file') return { key, enabled, type: 'file', filename: row.file?.filename || '', content: row.file?.content, fileRevision: row.file?.revision };
         return { key, value: row.querySelector('.form-value').value, enabled, type: 'text' };
-      }).filter((row) => row.key);
+      }).filter((row) => row.key || row.value || row.filename);
     }
 
     function renderBodyEditor() {
@@ -633,14 +720,14 @@
     function renderAuthEditor() {
       const auth = state.auth;
       const grid = document.createElement('div'); grid.className = 'auth-grid';
-      const type = makeSelect('authType', 'Auth type', [['tokenbox', 'Token box (Authorization_token)'], ['none', 'No auth'], ['bearer', 'Bearer token'], ['basic', 'Basic auth'], ['apikey', 'API key']], auth.type || 'tokenbox');
+      const type = makeSelect('authType', 'Auth type', [['tokenbox', 'Token box'], ['none', 'No auth'], ['bearer', 'Bearer token'], ['basic', 'Basic auth'], ['apikey', 'API key']], auth.type || 'tokenbox');
       type.addEventListener('change', () => { readAuth(); state.auth = { type: type.value }; renderRequestEditor('auth'); updateDirty(); });
       grid.append(makeField('Type', type));
       if (auth.type === 'none') grid.append(mutedText('No auth is added. The Token box is ignored for this request.'));
       else if (auth.type === 'bearer') grid.append(makeField('Token', makeInput('authToken', auth.token, 'password', 'eyJ… or {{token}}')), mutedText('Sent as "Authorization: Bearer <token>".'));
       else if (auth.type === 'basic') grid.append(makeField('Username', makeInput('authUser', auth.username)), makeField('Password', makeInput('authPass', auth.password, 'password')), mutedText('Saved in the request file. Use {{variables}} to keep secrets out of it.'));
       else if (auth.type === 'apikey') grid.append(makeField('Key', makeInput('authKey', auth.key, 'text', 'X-API-Key')), makeField('Value', makeInput('authValue', auth.value, 'password')), makeField('Add to', makeSelect('authIn', 'Add API key to', [['header', 'Header'], ['query', 'Query params']], auth.in || 'header')));
-      else grid.append(mutedText('Uses the Token box at the top, sent as the Authorization_token header.'));
+      else grid.append(mutedText(`Uses the Token box at the top, sent as the ${tokenHeaderName()} header.`));
       requestContent.append(grid);
     }
     function readAuth() {
@@ -657,36 +744,247 @@
 
     function snapshot() {
       const data = requestData();
-      return JSON.stringify({ ...data, form: data.form.map(({ content, ...row }) => row) });
+      const form = readBody().form.filter((row) => row.key).map(({ content, ...row }) => row);
+      return JSON.stringify({ ...data, form });
     }
-    function markSaved() { state.savedSnapshot = state.name ? snapshot() : ''; updateDirty(); }
+    function hasPartialRow() {
+      const rows = [...readSavedRows('params', true), ...readSavedRows('headers', true), ...readBody().form];
+      return rows.some((row) => !row.key && (row.value || row.filename));
+    }
+    function isRequestDirty() { return hasPartialRow() || snapshot() !== state.savedSnapshot; }
+    function markSaved() { state.savedSnapshot = snapshot(); updateDirty(); }
     function updateDirty() {
-      const dirty = Boolean(state.name) && snapshot() !== state.savedSnapshot;
+      const dirty = isRequestDirty();
       $('tree').classList.toggle('dirty', dirty);
       document.title = dirty ? '● MinMan' : 'MinMan';
+      if (activeRequest) {
+        activeRequest.dirty = dirty; activeRequest.folder = state.folder; activeRequest.name = state.name;
+        renderOpenRequests();
+      }
     }
 
+    function captureRequest() {
+      if (!activeRequest) return;
+      readBody(); readAuth();
+      Object.assign(activeRequest, {
+        folder: state.folder, name: state.name, draftId: state.draftId,
+        method: $('method').value, url: $('url').value,
+        requestTab: state.requestTab, editorModes: { ...state.editorModes },
+        body: structuredClone(state.body), auth: { ...state.auth },
+        params: structuredClone(savedRows.params), headers: structuredClone(savedRows.headers),
+        savedSnapshot: state.savedSnapshot, nodes: [...requestContent.childNodes],
+        currentSnapshot: snapshot(), partialRow: hasPartialRow(), dirty: isRequestDirty(),
+      });
+    }
+    function renderOpenRequests() {
+      const strip = $('openRequests');
+      [...strip.children].forEach((tab) => { if (tab.id !== 'newRequest' && !openRequests.some((request) => request.element === tab)) tab.remove(); });
+      openRequests.forEach((request) => {
+        if (!request.element) {
+          const tab = document.createElement('div');
+          const label = document.createElement('button'); label.type = 'button'; label.className = 'open-request-label';
+          label.addEventListener('click', () => switchOpenRequest(request));
+          const dot = document.createElement('span'); dot.className = 'open-request-dot'; dot.textContent = '●'; dot.title = 'Unsaved request'; dot.setAttribute('aria-label', 'Unsaved request');
+          const close = iconButton('×', 'Close request', () => closeOpenRequest(request));
+          tab.append(label, dot, close); request.element = tab; strip.insertBefore(tab, $('newRequest'));
+        }
+        const tab = request.element; tab.className = `open-request${request === activeRequest ? ' active' : ''}`;
+        const label = tab.firstElementChild;
+        label.textContent = request.name || 'New request';
+        label.title = request.name || 'New request';
+        tab.querySelector('.open-request-dot').hidden = !request.dirty;
+        tab.lastElementChild.title = `Close ${request.name || 'new request'}`;
+        tab.lastElementChild.setAttribute('aria-label', tab.lastElementChild.title);
+      });
+    }
+    function switchOpenRequest(request) {
+      if (request === activeRequest) return;
+      captureRequest(); activeRequest = request;
+      state.folder = request.folder; state.name = request.name; state.draftId = request.draftId;
+      state.requestTab = request.requestTab; state.editorModes = { ...request.editorModes };
+      state.body = structuredClone(request.body); state.auth = { ...request.auth };
+      savedRows.params = structuredClone(request.params); savedRows.headers = structuredClone(request.headers);
+      state.savedSnapshot = request.savedSnapshot;
+      $('method').value = request.method; $('url').value = request.url;
+      requestContent.replaceChildren(...request.nodes);
+      document.querySelectorAll('#requestTabs .tab').forEach((button) => button.classList.toggle('active', button.dataset.tab === state.requestTab));
+      showNotice(); renderTree(); loadVersions(showRememberedResponse()); updateDirty();
+    }
+    function newOpenRequest() {
+      captureRequest();
+      activeRequest = {}; openRequests.push(activeRequest);
+      clearRequest(); captureRequest(); renderOpenRequests();
+    }
+    function closeOpenRequest(request) {
+      if (request === activeRequest) captureRequest();
+      const key = request.name ? requestKey(request.folder, request.name) : `draft\n${request.draftId}`;
+      const response = responseMemory.get(key);
+      const unsavedResponse = response && !response.viewingVersion;
+      if (request.dirty) {
+        switchOpenRequest(request); requestToClose = request;
+        $('closeRequestMessage').textContent = unsavedResponse ? 'Save this request before closing? Its unsaved response will also be erased.' : 'Save this request before closing?';
+        $('closeRequestError').textContent = ''; $('closeRequestDialog').showModal(); return;
+      }
+      // A saved request with no pending edits closes without asking, even if its response was not saved.
+      if (unsavedResponse && !request.name) { requestToClose = request; $('closeResponseDialog').showModal(); return; }
+      removeOpenRequest(request);
+    }
+    function removeOpenRequest(request) {
+      const key = request.name ? requestKey(request.folder, request.name) : `draft\n${request.draftId}`;
+      pendingSends.get(key)?.controller.abort();
+      rekeyResponses((current) => current === key ? null : current);
+      const index = openRequests.indexOf(request); openRequests.splice(index, 1);
+      if (request === activeRequest) {
+        activeRequest = null;
+        if (openRequests.length) switchOpenRequest(openRequests[Math.min(index, openRequests.length - 1)]);
+        else newOpenRequest();
+      }
+      renderOpenRequests();
+    }
+    $('cancelCloseRequest').addEventListener('click', () => { requestToClose = null; $('closeRequestDialog').close(); });
+    $('discardRequest').addEventListener('click', () => {
+      const request = requestToClose; $('closeRequestDialog').close(); removeOpenRequest(request);
+    });
+    $('closeRequestDialog').addEventListener('cancel', () => { requestToClose = null; });
+    $('keepResponseTab').addEventListener('click', () => { requestToClose = null; $('closeResponseDialog').close(); });
+    $('closeResponseTab').addEventListener('click', () => {
+      const request = requestToClose; requestToClose = null; $('closeResponseDialog').close(); removeOpenRequest(request);
+    });
+    $('closeResponseDialog').addEventListener('cancel', () => { requestToClose = null; });
+    $('saveAndCloseRequest').addEventListener('click', async () => {
+      const request = requestToClose;
+      if (!state.name) { $('closeRequestDialog').close(); await openSaveDialog(); return; }
+      try { await saveRequestTo(state.folder, state.name); requestToClose = null; $('closeRequestDialog').close(); removeOpenRequest(request); }
+      catch (error) { $('closeRequestError').textContent = error.message; }
+    });
+    async function openSavedRequest(folder, name) {
+      captureRequest();
+      const existing = openRequests.find((request) => request.folder === folder && request.name === name);
+      if (existing) { switchOpenRequest(existing); return; }
+      try {
+        const data = await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`);
+        captureRequest();
+        if (openRequests.length === 1 && activeRequest.initial && !activeRequest.dirty) delete activeRequest.initial;
+        else newOpenRequest();
+        await loadRequest(folder, name, data); captureRequest(); renderOpenRequests();
+      } catch (error) { showNotice(error.message); }
+    }
+    function detachDeletedRequests(matches) {
+      captureRequest();
+      openRequests.filter(matches).forEach((request) => {
+        request.folder = ''; request.name = ''; request.draftId = ++draftNumber;
+        request.savedSnapshot = ''; request.dirty = true;
+        if (request === activeRequest) {
+          state.folder = ''; state.name = ''; state.draftId = request.draftId; state.savedSnapshot = '';
+          showRememberedResponse(); loadVersions(); updateDirty();
+        }
+      });
+      renderOpenRequests();
+    }
+
+    // Each request's last response, kept in memory only: it lasts until the tab is closed or refreshed.
+    // Keys are "folder\nname"; a request that was never saved gets a "draft\n<n>" key while it is open.
+    const responseMemory = new Map(); // key -> { response, isError, badge, viewingVersion }
+    const pendingSends = new Map(); // key -> { key, controller } for requests still waiting for a response
+    window.addEventListener('beforeunload', (event) => {
+      const dirtyRequest = openRequests.some((request) => request === activeRequest ? isRequestDirty() : request.dirty);
+      const unsavedResponse = [...responseMemory.values()].some((entry) => !entry.viewingVersion);
+      if (dirtyRequest || unsavedResponse) { event.preventDefault(); event.returnValue = ''; }
+    });
+    let draftNumber = 0;
+    function requestKey(folder = state.folder, name = state.name) { return name ? `${folder}\n${name}` : `draft\n${state.draftId}`; }
+    function keyFolder(key) { return key.startsWith('draft\n') ? null : key.slice(0, key.indexOf('\n')); }
+    // rename(key) returns the new key, the same key, or null to forget it.
+    function rekeyResponses(rename) {
+      for (const [key, entry] of [...responseMemory]) {
+        const next = rename(key);
+        if (next !== key) { responseMemory.delete(key); if (next) responseMemory.set(next, entry); }
+      }
+      for (const [key, job] of [...pendingSends]) {
+        const next = rename(key);
+        if (next !== key) { pendingSends.delete(key); job.key = next; if (next) pendingSends.set(next, job); }
+      }
+    }
+    function inFolder(key, folder) { const owner = keyFolder(key); return owner !== null && (owner === folder || owner.startsWith(`${folder}/`)); }
+    function rememberResponse() {
+      if (state.response) responseMemory.set(requestKey(), { response: state.response, isError: state.responseIsError, badge: $('statusBadge').textContent, viewingVersion: state.viewingVersion });
+      else responseMemory.delete(requestKey());
+    }
+    function resetResponsePanel() {
+      state.response = null; state.responseIsError = false; $('statusBadge').textContent = 'Ready'; $('statusBadge').className = 'status';
+      $('timeMetric').textContent = '–'; $('sizeMetric').textContent = '–'; $('responseOutput').textContent = 'Send a request to view its response.';
+      $('responseOutput').classList.add('empty'); $('copyButton').disabled = $('downloadFormat').disabled = true;
+      $('saveResponseButton').disabled = true;
+    }
+    // Shows what the open request last got (or that it is still waiting). Returns the saved version it was showing.
+    function showRememberedResponse() {
+      const key = requestKey(); const entry = responseMemory.get(key); const waiting = pendingSends.has(key);
+      if (waiting) {
+        resetResponsePanel(); $('statusBadge').textContent = 'Sending…';
+        $('responseOutput').textContent = 'Waiting for response…'; $('responseOutput').classList.remove('empty');
+      } else if (entry) {
+        showResponse(entry.response, entry.isError); $('statusBadge').textContent = entry.badge;
+        if (entry.viewingVersion) $('saveResponseButton').disabled = true;
+      } else resetResponsePanel();
+      setSending(waiting);
+      return waiting ? '' : entry?.viewingVersion || '';
+    }
     function clearRequest() {
+      draftNumber += 1; state.draftId = draftNumber;
       state.folder = ''; state.name = ''; $('method').value = 'GET'; $('url').value = '';
+      state.editorModes = { params: 'rows', headers: 'rows' };
       savedRows.params = []; savedRows.headers = [];
       state.body = { type: 'none', text: '', form: [] }; state.auth = { type: 'tokenbox' };
-      state.response = null; $('statusBadge').textContent = 'Ready'; $('statusBadge').className = 'status';
-      $('timeMetric').textContent = ''; $('sizeMetric').textContent = ''; $('responseOutput').textContent = 'Send a request to view its response.';
-      $('responseOutput').classList.add('empty'); $('copyButton').disabled = $('downloadButton').disabled = true;
-      $('saveResponseButton').disabled = true;
+      showRememberedResponse();
       showNotice(); renderRequestEditor('params', []); renderTree(); loadVersions(); markSaved();
     }
 
     async function loadVersions(select = '') {
-      const picker = $('responseVersions');
-      picker.replaceChildren(new Option('Saved versions', ''));
-      picker.disabled = true;
+      state.versions = []; state.viewingVersion = ''; state.checkedVersions = new Set(); renderVersions();
       if (!state.folder || !state.name) return;
+      const key = requestKey();
       try {
         const versions = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}`);
-        versions.forEach(({ version, file }) => picker.append(new Option(`v${version} — ${file}`, String(version))));
-        picker.disabled = !versions.length;
-        picker.value = String(select);
+        if (key !== requestKey()) return;
+        state.versions = versions;
+        state.viewingVersion = state.versions.some(({ version }) => String(version) === String(select)) ? String(select) : '';
+        renderVersions();
+      } catch (error) { showNotice(error.message); }
+    }
+
+    // Tick boxes choose versions to delete; clicking a version's name shows it.
+    function updateVersionControls() {
+      const versions = state.versions; const checked = state.checkedVersions.size;
+      const viewing = versions.find(({ version }) => String(version) === state.viewingVersion);
+      $('responseVersions').textContent = `${viewing ? `v${viewing.version} — ${viewing.file}` : 'Saved versions'} ▾`;
+      $('responseVersions').disabled = !versions.length;
+      if (!versions.length) closeVersionsMenu();
+      $('versionsAll').checked = versions.length > 0 && checked === versions.length;
+      $('versionsAll').indeterminate = checked > 0 && checked < versions.length;
+      $('deleteResponseButton').disabled = !checked;
+      $('deleteCount').textContent = checked ? String(checked) : '';
+    }
+    function renderVersions() {
+      updateVersionControls();
+      $('versionsList').replaceChildren(...state.versions.map(({ version, file }) => {
+        const value = String(version); const item = document.createElement('li');
+        item.classList.toggle('viewing', value === state.viewingVersion);
+        const box = document.createElement('input'); box.type = 'checkbox'; box.checked = state.checkedVersions.has(value);
+        box.setAttribute('aria-label', `Select v${version} for deletion`);
+        box.addEventListener('change', () => { if (box.checked) state.checkedVersions.add(value); else state.checkedVersions.delete(value); updateVersionControls(); });
+        const open = document.createElement('button'); open.type = 'button'; open.textContent = `v${version} — ${file}`; open.title = 'Show this saved response';
+        open.addEventListener('click', () => { closeVersionsMenu(); showVersion(value); });
+        item.append(box, open); return item;
+      }));
+    }
+    function closeVersionsMenu() { $('versionsMenu').hidden = true; $('responseVersions').setAttribute('aria-expanded', 'false'); }
+    async function showVersion(version) {
+      try {
+        const record = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?version=${version}`);
+        showResponse(record.response);
+        state.viewingVersion = version; renderVersions();
+        $('saveResponseButton').disabled = true; rememberResponse();
+        showNotice(`Showing saved v${record.version} from ${record.saved_at}.`);
       } catch (error) { showNotice(error.message); }
     }
 
@@ -717,15 +1015,17 @@
         const head = document.createElement('div'); head.className = 'folder-head';
         const toggle = document.createElement('button'); toggle.className = 'folder-toggle'; toggle.textContent = `${open ? '▾' : '▸'}  ${folder.split('/').at(-1)}`;
         toggle.addEventListener('click', () => { if (query) return; state.expanded[folder] = state.expanded[folder] === false; renderTree(); });
-        head.append(toggle,
-          iconButton('+', 'Create subfolder', () => openFolderDialog(folder)),
-          iconButton('✎', 'Rename folder', () => openRenameDialog('folder', folder)),
-          iconButton('⧉', 'Duplicate folder', () => duplicateItem('folder', folder)),
-          iconButton('×', 'Delete folder', async () => {
+        head.append(toggle, iconButton('⋮', 'Folder actions', (event) => openItemMenu(event.currentTarget, [
+          ['+ New subfolder', () => openFolderDialog(folder)],
+          ['✎ Rename', () => openRenameDialog('folder', folder)],
+          ['⧉ Duplicate', () => duplicateItem('folder', folder)],
+          ['⤓ Download', () => { const link = document.createElement('a'); link.href = `/api/export/${folderUrl(folder)}`; link.download = ''; link.click(); }],
+          ['× Delete', async () => {
             if (!confirm(`Delete folder "${folder}" and all its requests?`)) return;
-            try { await api(`/api/folders/${folderUrl(folder)}`, { method: 'DELETE' }); if (state.folder === folder || state.folder.startsWith(`${folder}/`)) clearRequest(); await loadTree(); }
+            try { await api(`/api/folders/${folderUrl(folder)}`, { method: 'DELETE' }); rekeyResponses((key) => (inFolder(key, folder) ? null : key)); detachDeletedRequests((request) => request.folder === folder || request.folder.startsWith(`${folder}/`)); await loadTree(); }
             catch (error) { showNotice(error.message); }
-          }));
+          }],
+        ])));
         section.append(head);
         if (open) {
           const list = document.createElement('div'); list.className = 'folder-items';
@@ -736,16 +1036,17 @@
             const title = document.createElement('span'); title.textContent = saved.name;
             const dot = document.createElement('span'); dot.className = 'dirty-dot'; dot.textContent = '●'; dot.title = 'Unsaved changes';
             load.append(method, title, dot);
-            load.addEventListener('click', () => loadRequest(folder, saved.name));
-            row.append(load,
-              iconButton('⧉', 'Duplicate request', () => duplicateItem('request', folder, saved.name)),
-              iconButton('✎', 'Rename request', () => openRenameDialog('request', folder, saved.name)),
-              iconButton('⇄', 'Move to another folder', () => openMoveDialog(folder, saved.name)),
-              iconButton('×', 'Delete request', async () => {
+            load.addEventListener('click', () => openSavedRequest(folder, saved.name));
+            row.append(load, iconButton('⋮', 'Request actions', (event) => openItemMenu(event.currentTarget, [
+              ['✎ Rename', () => openRenameDialog('request', folder, saved.name)],
+              ['⧉ Duplicate', () => duplicateItem('request', folder, saved.name)],
+              ['⇄ Move', () => openMoveDialog(folder, saved.name)],
+              ['× Delete', async () => {
                 if (!confirm(`Delete request "${saved.name}"?`)) return;
-                try { await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(saved.name)}`, { method: 'DELETE' }); if (state.folder === folder && state.name === saved.name) clearRequest(); await loadTree(); }
+                try { await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(saved.name)}`, { method: 'DELETE' }); rekeyResponses((key) => (key === requestKey(folder, saved.name) ? null : key)); detachDeletedRequests((request) => request.folder === folder && request.name === saved.name); await loadTree(); }
                 catch (error) { showNotice(error.message); }
-              }));
+              }],
+            ])));
             list.append(row);
           });
           section.append(list);
@@ -762,6 +1063,25 @@
       if (!tree.children.length) tree.append(mutedText(folders.length ? 'No requests match.' : 'Create a folder to start.'));
     }
 
+    function openItemMenu(anchor, actions) {
+      const menu = $('itemMenu');
+      if (!menu.hidden && state.menuAnchor === anchor) { menu.hidden = true; return; }
+      menu.replaceChildren(...actions.map(([label, action]) => {
+        const item = document.createElement('button'); item.type = 'button'; item.className = 'menu-item'; item.textContent = label;
+        item.classList.toggle('danger', label.endsWith('Delete'));
+        item.addEventListener('click', () => { menu.hidden = true; action(); });
+        return item;
+      }));
+      const rect = anchor.getBoundingClientRect();
+      menu.style.left = `${rect.left}px`; menu.style.top = `${rect.bottom + 2}px`;
+      menu.hidden = false; state.menuAnchor = anchor; anchor.classList.add('menu-toggle');
+      const overflow = rect.left + menu.offsetWidth - (window.innerWidth - 8);
+      if (overflow > 0) menu.style.left = `${Math.max(8, rect.left - overflow)}px`;
+    }
+    document.addEventListener('click', (event) => { if (!event.target.closest('#itemMenu, .menu-toggle')) $('itemMenu').hidden = true; });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('itemMenu').hidden = true; });
+    $('tree').addEventListener('scroll', () => { $('itemMenu').hidden = true; });
+
     function openRenameDialog(kind, folder, name = '') {
       state.renaming = { kind, folder, name };
       $('renameTitle').textContent = kind === 'folder' ? 'Rename folder' : 'Rename request';
@@ -777,29 +1097,29 @@
       } catch (error) { showNotice(error.message); }
     }
 
-    async function loadRequest(folder, name) {
+    async function loadRequest(folder, name, loadedData = null) {
       try {
-        const data = await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`);
+        const data = loadedData || await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`);
         state.folder = folder; state.name = name; $('method').value = data.method || 'GET'; $('url').value = data.url || '';
         savedRows.params = normalizeRows(data.params); savedRows.headers = normalizeRows(data.headers);
         const legacyType = !data.body ? 'none' : (() => { try { JSON.parse(data.body); return 'json'; } catch { return 'text'; } })();
         state.body = { type: data.body_type || legacyType, text: data.body || '', form: data.form || [] };
         state.auth = data.auth || { type: 'tokenbox' };
         syncUrlParams();
-        renderRequestEditor('params', savedRows.params); showNotice(); renderTree(); loadVersions(); markSaved();
-        $('saveResponseButton').disabled = true;
+        renderRequestEditor('params', savedRows.params); showNotice(); renderTree(); markSaved();
+        loadVersions(showRememberedResponse());
       } catch (error) { showNotice(error.message); }
     }
 
     function showResponse(data, isError = false) {
-      state.response = data;
+      state.response = data; state.responseIsError = isError;
       const badge = $('statusBadge');
       badge.textContent = isError ? 'Error' : `${data.status} ${data.reason || ''}`;
       badge.className = `status ${isError ? 'bad' : data.status < 300 ? 'ok' : data.status < 500 ? 'warn' : 'bad'}`;
-      $('timeMetric').textContent = data.elapsed_ms == null ? '' : `${data.elapsed_ms} ms`;
-      $('sizeMetric').textContent = data.size_bytes == null ? '' : formatSize(data.size_bytes);
+      $('timeMetric').textContent = data.elapsed_ms == null ? '–' : `${data.elapsed_ms} ms`;
+      $('sizeMetric').textContent = data.size_bytes == null ? '–' : formatSize(data.size_bytes);
       $('responseOutput').classList.toggle('empty', false);
-      $('copyButton').disabled = $('downloadButton').disabled = false;
+      $('copyButton').disabled = $('downloadFormat').disabled = false;
       $('saveResponseButton').disabled = isError || !state.name;
       renderResponseBody();
     }
@@ -921,31 +1241,46 @@
     }
 
     async function sendRequest() {
-      if (state.controller) return;
+      if (pendingSends.has(requestKey())) return;
       syncUrlParams();
       const data = requestData();
       if (!data.url) { showNotice('Enter a request URL.'); return; }
       showNotice(); $('statusBadge').textContent = 'Sending…'; $('statusBadge').className = 'status'; $('responseOutput').textContent = 'Waiting for response…';
-      state.controller = new AbortController(); setSending(true);
+      const expires = (data.auth.type || 'tokenbox') === 'tokenbox' && tokenExpiry($('tokenInput').value);
+      if (expires && expires < Date.now()) showNotice(`Token expired at ${new Date(expires).toLocaleString()}. Sending anyway.`);
+      // The response belongs to the request that sent it, even if another request is open when it arrives.
+      const job = { key: requestKey(), controller: new AbortController() };
+      pendingSends.set(job.key, job); setSending(true);
+      let entry;
       try {
-        const result = await api('/api/send', { method: 'POST', signal: state.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value }) });
-        showResponse(result);
-        $('responseVersions').value = '';
+        const result = await api('/api/send', { method: 'POST', signal: job.controller.signal, body: JSON.stringify({ ...data, params: data.params.filter(row => row.enabled !== false), headers: data.headers.filter(row => row.enabled !== false), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
+        entry = { response: result, isError: false, badge: `${result.status} ${result.reason || ''}` };
       } catch (error) {
-        if (error.name === 'AbortError') { showResponse({ error: 'Request cancelled.' }, true); $('statusBadge').textContent = 'Cancelled'; }
-        else showResponse({ error: error.message }, true);
-      } finally {
-        state.controller = null; setSending(false);
+        entry = error.name === 'AbortError'
+          ? { response: { error: 'Request cancelled.' }, isError: true, badge: 'Cancelled' }
+          : { response: { error: error.message }, isError: true, badge: 'Error' };
+      }
+      if (job.key) pendingSends.delete(job.key);
+      if (!job.key) return; // the request was deleted while it was being sent
+      if (job.key === requestKey()) {
+        showResponse(entry.response, entry.isError); $('statusBadge').textContent = entry.badge;
+        state.viewingVersion = ''; renderVersions(); setSending(false); rememberResponse();
+      } else {
+        responseMemory.set(job.key, { ...entry, viewingVersion: '' });
       }
     }
 
     async function openSaveDialog() {
+      if (!Object.keys(state.tree).length) {
+        try { await api('/api/folders', { method: 'POST', body: JSON.stringify({ name: 'Untitled' }) }); await loadTree(); }
+        catch (error) { showNotice(error.message); return; }
+      }
       const folders = Object.keys(state.tree);
-      if (!folders.length) { showNotice('Create a folder before saving a request.'); return; }
       const select = $('saveFolder'); select.replaceChildren();
       folders.forEach((folder) => { const option = document.createElement('option'); option.value = folder; option.textContent = folder.replaceAll('/', ' / '); select.append(option); });
       if (state.folder && folders.includes(state.folder)) select.value = state.folder;
       $('saveName').value = state.name || '';
+      $('saveError').textContent = '';
       $('saveDialog').showModal();
     }
 
@@ -961,19 +1296,46 @@
     }
 
     async function saveRequestTo(folder, name) {
+      if (hasPartialRow()) throw new Error('Add a key or remove each incomplete row before saving.');
       syncUrlParams();
-      await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify(requestData()) });
-      state.folder = folder; state.name = name; await loadTree(); loadVersions(); markSaved(); showNotice('Request saved.');
-      $('saveResponseButton').disabled = !state.response || Boolean(state.response.error);
+      const request = activeRequest; const oldKey = requestKey(); const wasDraft = !state.name;
+      const data = requestData(); const savedSnapshot = snapshot();
+      await api(`/api/requests/${folderUrl(folder)}/${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify(data) });
+      const newKey = requestKey(folder, name);
+      if (openRequests.includes(request)) {
+        if (oldKey !== newKey) {
+          if (wasDraft) rekeyResponses((key) => (key === oldKey ? newKey : key));
+          else if (responseMemory.has(oldKey)) responseMemory.set(newKey, { ...responseMemory.get(oldKey), viewingVersion: '' });
+        }
+        request.folder = folder; request.name = name; request.savedSnapshot = savedSnapshot;
+        if (request === activeRequest) {
+          state.folder = folder; state.name = name; state.savedSnapshot = savedSnapshot;
+          updateDirty(); setSending(pendingSends.has(newKey));
+          $('saveResponseButton').disabled = !state.response || Boolean(state.response.error);
+        } else {
+          request.dirty = request.partialRow || request.currentSnapshot !== savedSnapshot;
+          renderOpenRequests();
+        }
+      }
+      await loadTree();
+      if (request === activeRequest) { loadVersions(); showNotice('Request saved.'); }
     }
     $('saveForm').addEventListener('submit', async (event) => {
       if (event.submitter?.id !== 'confirmSave') return;
       event.preventDefault();
       const folder = $('saveFolder').value; const name = $('saveName').value.trim();
-      if (!validName(name)) { showNotice('Use a request name with letters, numbers, spaces, dots, underscores or hyphens.'); return; }
-      try { await saveRequestTo(folder, name); $('saveDialog').close(); }
-      catch (error) { showNotice(error.message); }
+      if (!validName(name)) { $('saveError').textContent = 'Use a request name with letters, numbers, spaces, dots, underscores or hyphens.'; return; }
+      if (!state.name && (state.tree[folder] || []).some((saved) => saved.name.toLowerCase() === name.toLowerCase())) {
+        $('saveError').textContent = `"${name}" already exists in ${folder.replaceAll('/', ' / ')}. Choose another name.`; return;
+      }
+      try {
+        await saveRequestTo(folder, name);
+        const request = requestToClose; requestToClose = null; $('saveDialog').close();
+        if (request) removeOpenRequest(request);
+      }
+      catch (error) { $('saveError').textContent = error.message; }
     });
+    $('saveDialog').addEventListener('close', () => { requestToClose = null; });
     async function quickSave() {
       if (!state.name) { openSaveDialog(); return; }
       try { await saveRequestTo(state.folder, state.name); } catch (error) { showNotice(error.message); }
@@ -984,14 +1346,37 @@
       event.preventDefault();
       try {
         const data = await api('/api/parse-curl', { method: 'POST', body: JSON.stringify({ curl: $('curlInput').value }) });
+        // Always save as a new request so the request that is open now is never overwritten.
+        let folder = state.folder && state.tree[state.folder] ? state.folder : Object.keys(state.tree)[0];
+        if (!folder) { await api('/api/folders', { method: 'POST', body: JSON.stringify({ name: 'Imported' }) }); await loadTree(); folder = 'Imported'; }
+        const name = uniqueRequestName(folder, curlRequestName(data.method, data.url));
+        newOpenRequest();
         $('method').value = data.method; $('url').value = data.url;
-        if (data.token) { $('tokenInput').value = data.token; localStorage.setItem('minman-token', data.token); }
+        if (data.token) { $('tokenInput').value = data.token; localStorage.setItem(envKey('token'), data.token); renderTokenExpiry(); }
         savedRows.params = normalizeRows(data.params); savedRows.headers = normalizeRows(data.headers);
         state.body = { type: data.body_type || 'none', text: data.body || '', form: [] };
+        state.auth = { type: 'tokenbox' };
         syncUrlParams();
-        renderRequestEditor('headers', savedRows.headers); $('curlDialog').close(); showNotice(); updateDirty();
+        renderRequestEditor('headers', savedRows.headers);
+        state.expanded[folder] = true;
+        await saveRequestTo(folder, name);
+        $('curlDialog').close(); $('curlInput').value = '';
+        showNotice(`Imported as "${name}" in ${folder.replaceAll('/', ' / ')}.`);
       } catch (error) { showNotice(error.message); }
     });
+    function curlRequestName(method, url) {
+      const path = String(url || '').split(/[?#]/)[0].replace(/^[a-z]+:\/\/[^/]*/i, '');
+      const last = path.split('/').filter(Boolean).pop() || 'request';
+      let segment = last; try { segment = decodeURIComponent(last); } catch { /* keep it encoded */ }
+      const name = `${method} ${segment}`.replace(/[^A-Za-z0-9 _.-]+/g, ' ').replaceAll('..', '.').replace(/\s+/g, ' ').trim().slice(0, 50);
+      return validName(name) ? name : 'Imported request';
+    }
+    function uniqueRequestName(folder, base) {
+      const taken = new Set((state.tree[folder] || []).map((saved) => saved.name.toLowerCase()));
+      let name = base; let number = 2;
+      while (taken.has(name.toLowerCase())) { name = `${base.slice(0, 55)} ${number}`; number += 1; }
+      return name;
+    }
 
     function variableRow(key = '', value = '') {
       const row = kvRow(key, value); row.classList.add('variable-row'); return row;
@@ -1001,11 +1386,12 @@
       const select = $('envSelect');
       select.replaceChildren(...Object.keys(state.envs.environments).map((name) => new Option(name, name)));
       select.value = state.envs.active;
+      loadToken();
     }
     $('envSelect').addEventListener('change', async () => {
       try {
         state.envs = await api('/api/variables', { method: 'PUT', body: JSON.stringify({ ...state.envs, active: $('envSelect').value }) });
-        showNotice(`Environment: ${state.envs.active}`);
+        loadToken(); showNotice(`Environment: ${state.envs.active}`);
       } catch (error) { showNotice(error.message); renderEnvSelect(); }
     });
     function storeEnvRows() {
@@ -1061,13 +1447,18 @@
       if (!validName(newName)) { showNotice('Use a name with letters, numbers, spaces, dots, underscores or hyphens.'); return; }
       try {
         const result = await api('/api/rename', { method: 'POST', body: JSON.stringify({ kind, folder, name, new_name: newName }) });
+        captureRequest();
+        if (kind === 'request') rekeyResponses((key) => (key === requestKey(folder, name) ? requestKey(result.folder ?? folder, result.name) : key));
         if (kind === 'request' && state.folder === folder && state.name === name) state.name = result.name;
+        if (kind === 'request') openRequests.filter((request) => request.folder === folder && request.name === name).forEach((request) => { request.name = result.name; });
         if (kind === 'folder') {
           const moved = (path) => (path === folder ? result.folder : path.startsWith(`${folder}/`) ? result.folder + path.slice(folder.length) : path);
+          rekeyResponses((key) => (inFolder(key, folder) ? moved(keyFolder(key)) + key.slice(key.indexOf('\n')) : key));
           if (state.folder) state.folder = moved(state.folder);
+          openRequests.forEach((request) => { if (request.folder) request.folder = moved(request.folder); });
           state.expanded = Object.fromEntries(Object.entries(state.expanded).map(([path, open]) => [moved(path), open]));
         }
-        $('renameDialog').close(); await loadTree(); loadVersions(); showNotice(`Renamed to "${newName}".`);
+        renderOpenRequests(); $('renameDialog').close(); await loadTree(); loadVersions(); showNotice(`Renamed to "${newName}".`);
       } catch (error) { showNotice(error.message); }
     });
 
@@ -1078,6 +1469,8 @@
       const button = event.target.closest('[data-tab]'); if (button) setResponseTab(button.dataset.tab);
     });
     $('addFolder').addEventListener('click', () => openFolderDialog());
+    // Asks for the folder and name, then creates the blank request.
+    $('newRequest').addEventListener('click', newOpenRequest);
     $('folderForm').addEventListener('submit', async (event) => {
       if (event.submitter?.id !== 'confirmFolder') return;
       event.preventDefault();
@@ -1092,7 +1485,6 @@
       }
       catch (error) { showNotice(error.message); }
     });
-    $('newRequest').addEventListener('click', clearRequest);
     // Non-submit close buttons so Enter in a dialog triggers its confirm button, not ×.
     document.querySelectorAll('dialog button[value="cancel"]').forEach((button) => {
       button.type = 'button';
@@ -1114,7 +1506,10 @@
       const { folder, name } = state.moving; const target = $('moveTarget').value;
       try {
         await api('/api/move', { method: 'POST', body: JSON.stringify({ folder, name, target }) });
+        rekeyResponses((key) => (key === requestKey(folder, name) ? requestKey(target, name) : key));
+        captureRequest();
         if (state.folder === folder && state.name === name) state.folder = target;
+        openRequests.filter((request) => request.folder === folder && request.name === name).forEach((request) => { request.folder = target; });
         state.expanded[target] = true;
         $('moveDialog').close(); await loadTree(); loadVersions(); showNotice(`Moved "${name}" to ${target}.`);
       } catch (error) { showNotice(error.message); }
@@ -1124,17 +1519,40 @@
       if (!state.response || !state.name) return;
       try {
         const saved = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}`, { method: 'POST', body: JSON.stringify(state.response) });
-        await loadVersions(saved.version); showNotice(`Response saved as ${saved.file}.`);
+        await loadVersions(saved.version); rememberResponse(); showNotice(`Response saved as ${saved.file}.`);
       } catch (error) { showNotice(error.message); }
     });
-    $('responseVersions').addEventListener('change', async () => {
-      const version = $('responseVersions').value;
-      if (!version) return;
+    $('responseVersions').addEventListener('click', () => {
+      const menu = $('versionsMenu'); menu.hidden = !menu.hidden;
+      if (!menu.hidden) {
+        // Open upwards when the list would not fit below the button.
+        menu.classList.remove('up');
+        const below = window.innerHeight - $('responseVersions').getBoundingClientRect().bottom;
+        menu.classList.toggle('up', menu.offsetHeight > below - 8 && $('responseVersions').getBoundingClientRect().top > below);
+      }
+      $('responseVersions').setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', (event) => { if (!event.target.closest('.version-picker')) closeVersionsMenu(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeVersionsMenu(); });
+    $('versionsAll').addEventListener('change', () => {
+      state.checkedVersions = new Set($('versionsAll').checked ? state.versions.map(({ version }) => String(version)) : []);
+      renderVersions();
+    });
+    $('deleteResponseButton').addEventListener('click', async () => {
+      const versions = state.versions.map(({ version }) => String(version)).filter((version) => state.checkedVersions.has(version));
+      if (!versions.length || !state.name) return;
+      const label = versions.map((version) => `v${version}`).join(', ');
+      if (!confirm(`Delete ${versions.length} saved response${versions.length === 1 ? '' : 's'} (${label}) of "${state.name}"?`)) return;
       try {
-        const record = await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?version=${version}`);
-        showResponse(record.response);
-        $('saveResponseButton').disabled = true;
-        showNotice(`Showing saved v${record.version} from ${record.saved_at}.`);
+        const query = versions.map((version) => `version=${encodeURIComponent(version)}`).join('&');
+        await api(`/api/responses/${folderUrl(state.folder)}/${encodeURIComponent(state.name)}?${query}`, { method: 'DELETE' });
+        const viewing = state.viewingVersion;
+        if (viewing && versions.includes(viewing)) {
+          resetResponsePanel(); // the response on screen was one of the deleted versions
+        }
+        closeVersionsMenu();
+        await loadVersions(versions.includes(viewing) ? '' : viewing); rememberResponse();
+        showNotice(`Deleted ${label}.`);
       } catch (error) { showNotice(error.message); }
     });
 
@@ -1146,12 +1564,13 @@
       try { const envs = await api('/api/variables'); variables = envs.environments[envs.active] || {}; } catch { /* export with placeholders if variables can't load */ }
       const fill = (text) => String(text ?? '').replace(/\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g, (match, key) => key in variables ? String(variables[key]) : match);
       const quote = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
-      const clean = (text) => fill(text).trim().replace(/^["']|["']$/g, '').replace(/^bearer\s+/i, '');
+      const clean = (text) => fill(text).trim().replace(/^["']|["']$/g, '').replace(/^bearer\s+/i, '').replace(/\s+/g, '');
+      if ($('tokenInput').value.trim()) variables = { Authorization_token: clean($('tokenInput').value), ...variables };
       const params = data.params.filter((row) => row.enabled !== false).map((row) => [fill(row.key), fill(row.value)]);
       let headers = data.headers.filter((row) => row.enabled !== false).map((row) => [fill(row.key), fill(row.value)]);
       const dropHeader = (name) => { headers = headers.filter(([key]) => key.toLowerCase() !== name.toLowerCase()); };
       const extra = []; const auth = data.auth;
-      if (auth.type === 'tokenbox' && clean($('tokenInput').value)) { dropHeader('Authorization_token'); headers.push(['Authorization_token', clean($('tokenInput').value)]); }
+      if (auth.type === 'tokenbox' && clean($('tokenInput').value)) { const header = tokenHeaderName(); dropHeader(header); headers.push([header, header.toLowerCase() === 'authorization' ? `Bearer ${clean($('tokenInput').value)}` : clean($('tokenInput').value)]); }
       else if (auth.type === 'bearer' && clean(auth.token)) { dropHeader('Authorization'); headers.push(['Authorization', `Bearer ${clean(auth.token)}`]); }
       else if (auth.type === 'basic') { dropHeader('Authorization'); extra.push(`  -u ${quote(`${fill(auth.username)}:${fill(auth.password)}`)}`); }
       else if (auth.type === 'apikey' && auth.key?.trim()) {
@@ -1178,12 +1597,12 @@
       const blob = new Blob([$('exportCurlText').value], { type: 'text/plain' });
       const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${state.name || 'request'}.curl.txt`; link.click(); URL.revokeObjectURL(link.href);
     });
-    $('sendButton').addEventListener('click', () => (state.controller ? state.controller.abort() : sendRequest()));
+    $('sendButton').addEventListener('click', () => { const job = pendingSends.get(requestKey()); if (job) job.controller.abort(); else sendRequest(); });
     $('url').addEventListener('change', syncUrlParams);
     $('url').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) sendRequest(); });
     document.addEventListener('keydown', (event) => {
       if (document.querySelector('dialog[open]')) return;
-      if (event.key === 'Escape' && state.controller) { state.controller.abort(); return; }
+      if (event.key === 'Escape' && pendingSends.has(requestKey())) { pendingSends.get(requestKey()).controller.abort(); return; }
       if (!(event.ctrlKey || event.metaKey)) return;
       if (event.key === 'Enter') { event.preventDefault(); sendRequest(); }
       else if (event.key.toLowerCase() === 's') { event.preventDefault(); quickSave(); }
@@ -1207,8 +1626,34 @@
       marks[state.searchIndex].classList.add('current');
       marks[state.searchIndex].scrollIntoView({ block: 'center' });
     });
-    $('saveButton').addEventListener('click', openSaveDialog);
-    $('curlButton').addEventListener('click', () => $('curlDialog').showModal());
+    $('saveButton').addEventListener('click', quickSave);
+    $('folderImport').addEventListener('click', () => { $('folderDialog').close(); $('importInput').click(); });
+    $('importButton').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
+      ['Folder…', () => $('importInput').click()],
+      ['cURL…', () => $('curlDialog').showModal()],
+      ['OpenAPI / Swagger URL…', () => { $('openapiError').textContent = ''; $('openapiDialog').showModal(); }],
+    ]));
+    $('openapiForm').addEventListener('submit', async (event) => {
+      if (event.submitter?.id !== 'confirmOpenapi') return;
+      event.preventDefault();
+      $('confirmOpenapi').disabled = true; $('openapiError').textContent = 'Importing…';
+      try {
+        const result = await api('/api/import-openapi', { method: 'POST', body: JSON.stringify({ url: $('openapiUrl').value.trim(), token: $('tokenInput').value, token_header: tokenHeaderName() }) });
+        $('openapiDialog').close(); state.expanded[result.folder] = true;
+        await loadTree(); await loadEnvs();
+        showNotice(`Imported ${result.count} requests into ${result.folder} (base_url: ${result.base_url}).`);
+      } catch (error) { $('openapiError').textContent = error.message; }
+      finally { $('confirmOpenapi').disabled = false; }
+    });
+    $('importInput').addEventListener('change', async () => {
+      const files = [...$('importInput').files].filter((file) => file.name.endsWith('.json'));
+      $('importInput').value = '';
+      try {
+        const payload = await Promise.all(files.map(async (file) => ({ path: file.webkitRelativePath, content: await file.text() })));
+        const result = await api('/api/import', { method: 'POST', body: JSON.stringify({ files: payload }) });
+        await loadTree(); showNotice(`Imported as ${result.folder}.`);
+      } catch (error) { showNotice(error.message); }
+    });
     $('variablesButton').addEventListener('click', openVariables);
     $('aboutButton').addEventListener('click', async () => {
       try {
@@ -1218,7 +1663,29 @@
       $('aboutDialog').showModal();
     });
     $('addVariable').addEventListener('click', () => $('variablesRows').append(variableRow()));
-    $('tokenInput').value = localStorage.getItem('minman-token') || '';
+    const envKey = (name) => `minman-${name}:${state.envs?.active || 'Default'}`;
+    function tokenHeaderName() { return $('tokenHeader').value.trim() || 'Authorization_token'; }
+    function loadToken() {
+      const legacy = localStorage.getItem('minman-token');
+      // Move the old single token to the active environment once.
+      if (legacy !== null && state.envs) {
+        if (localStorage.getItem(envKey('token')) === null) localStorage.setItem(envKey('token'), legacy);
+        localStorage.removeItem('minman-token');
+      }
+      $('tokenInput').value = localStorage.getItem(envKey('token')) || '';
+      $('tokenHeader').value = localStorage.getItem(envKey('token-header')) || '';
+      renderTokenExpiry(); renderTokenNote();
+    }
+    function tokenNote() {
+      const type = state.auth.type || 'tokenbox';
+      if (type !== 'tokenbox') return `Token box not used (Auth: ${type}).`;
+      if (!$('tokenInput').value.trim()) return 'Token box is empty, no token header is sent.';
+      const header = tokenHeaderName();
+      return `${header}: ${header.toLowerCase() === 'authorization' ? 'Bearer ' : ''}•••• (added from the token box)`;
+    }
+    function renderTokenNote() { if ($('tokenNote')) $('tokenNote').textContent = tokenNote(); }
+    $('tokenHeader').addEventListener('input', () => { localStorage.setItem(envKey('token-header'), $('tokenHeader').value.trim()); renderTokenNote(); });
+    window.addEventListener('storage', (event) => { if (event.key === envKey('token') || event.key === envKey('token-header')) loadToken(); });
     function renderThemeButton() {
       const dark = document.documentElement.dataset.theme === 'dark';
       $('themeButton').textContent = dark ? '☀ Light' : '☾ Dark';
@@ -1231,7 +1698,51 @@
       renderThemeButton();
     });
     renderThemeButton();
-    $('tokenInput').addEventListener('input', () => { localStorage.setItem('minman-token', $('tokenInput').value); renderTokenExpiry(); });
+    $('tokenInput').addEventListener('input', () => { localStorage.setItem(envKey('token'), $('tokenInput').value); renderTokenExpiry(); renderTokenNote(); });
+
+    const varMenu = { input: null, items: [], index: 0 };
+    function closeVarMenu() { $('varMenu').hidden = true; varMenu.input = null; }
+    function highlightVar() {
+      [...$('varMenu').children].forEach((item, index) => item.classList.toggle('active', index === varMenu.index));
+      $('varMenu').children[varMenu.index]?.scrollIntoView({ block: 'nearest' });
+    }
+    function openVarMenu(input) {
+      const match = input.value.slice(0, input.selectionStart ?? 0).match(/\{\{\s*([A-Za-z0-9_.-]*)$/);
+      const variables = { ...(state.envs?.environments[state.envs.active] || {}) };
+      if (input !== $('tokenInput') && $('tokenInput').value.trim()) variables.Authorization_token ??= '•••• (token box)';
+      varMenu.items = match ? Object.keys(variables).filter((name) => name.toLowerCase().includes(match[1].toLowerCase())) : [];
+      if (!varMenu.items.length) { closeVarMenu(); return; }
+      varMenu.input = input; varMenu.index = 0;
+      $('varMenu').replaceChildren(...varMenu.items.map((name) => {
+        const item = document.createElement('div'); item.className = 'var-item';
+        const value = document.createElement('span'); value.textContent = String(variables[name]);
+        item.append(name, value);
+        item.addEventListener('mousedown', (event) => { event.preventDefault(); pickVar(name); });
+        return item;
+      }));
+      const rect = input.getBoundingClientRect();
+      $('varMenu').style.left = `${rect.left}px`; $('varMenu').style.top = `${rect.bottom + 2}px`;
+      $('varMenu').hidden = false; highlightVar();
+    }
+    function pickVar(name) {
+      const input = varMenu.input; const caret = input.selectionStart;
+      const before = input.value.slice(0, caret).replace(/\{\{\s*[A-Za-z0-9_.-]*$/, `{{${name}}}`);
+      const after = input.value.slice(caret).replace(/^[A-Za-z0-9_.-]*\s*\}\}/, '');
+      input.value = before + after; input.setSelectionRange(before.length, before.length);
+      closeVarMenu(); input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const VALUE_FIELDS = '#url, #tokenInput, #bodyInput, #rawInput, #authToken, #authUser, #authPass, #authValue, .kv-value';
+    document.addEventListener('input', (event) => { if (event.target.matches(VALUE_FIELDS) && event.target.closest('main, .topbar')) openVarMenu(event.target); });
+    document.addEventListener('focusout', closeVarMenu);
+    // Capture phase so Enter picks a variable instead of sending the request.
+    document.addEventListener('keydown', (event) => {
+      if ($('varMenu').hidden) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { varMenu.index = (varMenu.index + (event.key === 'ArrowDown' ? 1 : -1) + varMenu.items.length) % varMenu.items.length; highlightVar(); }
+      else if (event.key === 'Enter' || event.key === 'Tab') pickVar(varMenu.items[varMenu.index]);
+      else if (event.key === 'Escape') closeVarMenu();
+      else return;
+      event.preventDefault(); event.stopPropagation();
+    }, true);
     $('tokenEye').addEventListener('click', () => {
       const show = $('tokenInput').type === 'password';
       $('tokenInput').type = show ? 'text' : 'password';
@@ -1261,20 +1772,20 @@
       const value = !response ? '' : state.responseTab === 'headers' ? JSON.stringify(response.headers || {}, null, 2) : (response.error || response.body || '');
       try { await navigator.clipboard.writeText(value); showNotice('Response copied.'); } catch { showNotice('Clipboard access is unavailable.'); }
     });
-    $('downloadButton').addEventListener('click', () => {
+    function downloadResponse(asJson) {
       const response = state.response;
       if (!response) return;
-      let blob; let filename;
-      if (response.body_base64) {
-        const type = responseContentType().split(';')[0] || 'application/octet-stream';
-        blob = new Blob([Uint8Array.from(atob(response.body_base64), (char) => char.charCodeAt(0))], { type });
-        filename = `response.${type.split('/')[1] || 'bin'}`;
-      } else {
-        blob = new Blob([response.body || response.error || ''], { type: response.is_json ? 'application/json' : 'text/plain' });
-        filename = response.is_json ? 'response.json' : 'response.txt';
+      let text = response.error || response.body || '';
+      if (asJson) {
+        try { text = JSON.stringify(JSON.parse(text), null, 2); } catch { /* not JSON: save the body as is */ }
       }
-      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename; link.click(); URL.revokeObjectURL(link.href);
-    });
+      const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: asJson ? 'application/json' : 'text/plain' }));
+      link.download = `${state.name || 'response'}.${asJson ? 'json' : 'txt'}`; link.click(); URL.revokeObjectURL(link.href);
+    }
+    $('downloadFormat').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
+      ['Download as JSON', () => downloadResponse(true)],
+      ['Download as Text', () => downloadResponse(false)],
+    ]));
 
     const layout = document.querySelector('.layout');
     const main = document.querySelector('main');
@@ -1329,7 +1840,8 @@
 
     renderRequestEditor();
     markSaved();
-    renderTokenExpiry();
+    activeRequest = { initial: true }; openRequests.push(activeRequest); captureRequest(); renderOpenRequests();
+    loadToken();
     setInterval(renderTokenExpiry, 30000);
     loadEnvs().catch((error) => showNotice(error.message));
     loadTree().catch((error) => showNotice(error.message));
