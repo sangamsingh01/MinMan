@@ -134,6 +134,34 @@ def operation_parameters(path_item, operation, spec):
     return list(merged.values())
 
 
+def preferred_type(types):
+    types = list(types or [])
+    return next((kind for kind in types if "json" in kind), types[0] if types else None)
+
+
+def response_type(operation, spec):
+    if "swagger" in spec:
+        return preferred_type(operation.get("produces", spec.get("produces")))
+    responses = operation.get("responses") if isinstance(operation.get("responses"), dict) else {}
+    for code in sorted(responses, key=lambda code: (not str(code).startswith("2"), str(code))):
+        response = resolve(responses[code], spec)
+        content = response.get("content") if isinstance(response, dict) else None
+        if isinstance(content, dict) and content:
+            return preferred_type(content)
+    return None
+
+
+def api_key_headers(operation, spec):
+    schemes = spec.get("securityDefinitions") or spec.get("components", {}).get("securitySchemes", {})
+    names = []
+    for requirement in operation.get("security", spec.get("security", [])) or []:
+        for scheme in (requirement if isinstance(requirement, dict) else {}):
+            scheme = resolve(schemes.get(scheme), spec)
+            if isinstance(scheme, dict) and scheme.get("type") == "apiKey" and scheme.get("in") == "header" and scheme.get("name"):
+                names.append(scheme["name"])
+    return names
+
+
 def form_rows(schema, spec, required=()):
     schema = resolve(schema, spec)
     values = example(schema, spec)
@@ -166,11 +194,12 @@ def convert(spec, spec_url):
                 continue
             rows = {"query": [], "header": []}
             path_values, cookies, form, form_type = {}, [], [], None
-            body, raw_text = None, False
+            body, raw_text, body_media = None, False, None
             for param in operation_parameters(path_item, operation, spec):
                 where, name = param.get("in"), param["name"]
                 if where == "body":
                     body = example(param.get("schema"), spec)
+                    body_media = preferred_type(operation.get("consumes", spec.get("consumes")))
                     continue
                 value = media_example(param, spec)
                 if where in rows:
@@ -194,15 +223,25 @@ def convert(spec, spec_url):
             content = request_body.get("content", {}) if isinstance(request_body, dict) else {}
             json_type = next((kind for kind in content if "json" in kind), None)
             if json_type:
-                body = media_example(content[json_type], spec)
+                body, body_media = media_example(content[json_type], spec), json_type
             elif "application/x-www-form-urlencoded" in content or "multipart/form-data" in content:
                 form_type = "urlencoded" if "application/x-www-form-urlencoded" in content else "formdata"
                 media = resolve(content["application/x-www-form-urlencoded" if form_type == "urlencoded" else "multipart/form-data"], spec)
                 form = form_rows(media.get("schema", {}), spec)
             elif content:
-                body, raw_text = media_example(next(iter(content.values())), spec), True
+                body_media = next(iter(content))
+                body, raw_text = media_example(content[body_media], spec), True
                 if body is not None and not isinstance(body, str):
                     body = json.dumps(body, indent=2)
+            declared = {row["key"].lower() for row in rows["header"]}
+            # Form bodies are left out: the sender adds their Content-Type with the multipart boundary.
+            extra = [("Content-Type", body_media if body is not None and not form_type else None, True),
+                     ("Accept", response_type(operation, spec), True),
+                     *((name, "", False) for name in api_key_headers(operation, spec))]
+            for key, value, enabled in extra:
+                if value is not None and key.lower() not in declared:
+                    rows["header"].append({"key": key, "value": value, "enabled": enabled})
+                    declared.add(key.lower())
             tag = safe((operation.get("tags") or ["default"])[0], "default")
             name = safe(operation.get("summary") or operation.get("operationId") or f"{method} {path}", method.upper())
             taken = used.setdefault(tag.lower(), set())

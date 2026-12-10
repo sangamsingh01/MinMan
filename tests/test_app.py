@@ -228,6 +228,36 @@ def test_openapi_keeps_every_parameter():
     assert login["form"] == [{"key": "user", "value": "string", "enabled": True, "type": "text"}, {"key": "remember", "value": "true", "enabled": False, "type": "text"}]
 
 
+def test_openapi_imports_headers():
+    spec = {
+        "openapi": "3.0.0", "security": [{"key": []}],
+        "components": {"securitySchemes": {"key": {"type": "apiKey", "in": "header", "name": "X-API-Key"}, "jwt": {"type": "http", "scheme": "bearer"}}},
+        "paths": {"/items": {
+            "post": {"summary": "Create", "parameters": [{"name": "Accept", "in": "header", "example": "application/xml"}],
+                     "requestBody": {"content": {"application/vnd.api+json": {"schema": {"type": "object"}}}},
+                     "responses": {"201": {"content": {"application/json": {}}}}},
+            "put": {"summary": "Upload", "security": [{"jwt": []}],
+                    "requestBody": {"content": {"multipart/form-data": {"schema": {"type": "object", "properties": {"f": {"type": "string", "format": "binary"}}}}}}},
+        }},
+    }
+    saved = {name: data for _, name, data in openapi.convert(spec, "https://api.test/openapi.json")[2]}
+    assert saved["Create"]["headers"] == [
+        {"key": "Accept", "value": "application/xml", "enabled": False},
+        {"key": "Content-Type", "value": "application/vnd.api+json", "enabled": True},
+        {"key": "X-API-Key", "value": "", "enabled": False},
+    ]
+    assert saved["Upload"]["headers"] == []
+
+    swagger = {"swagger": "2.0", "produces": ["application/xml", "application/json"], "securityDefinitions": {"k": {"type": "apiKey", "in": "header", "name": "X-Key"}},
+               "paths": {"/ping": {"post": {"security": [{"k": []}], "consumes": ["application/xml"],
+                                            "parameters": [{"in": "body", "name": "b", "schema": {"type": "string", "example": "<a/>"}}]}}}}
+    assert openapi.convert(swagger, "https://old.test/spec")[2][0][2]["headers"] == [
+        {"key": "Content-Type", "value": "application/xml", "enabled": True},
+        {"key": "Accept", "value": "application/json", "enabled": True},
+        {"key": "X-Key", "value": "", "enabled": False},
+    ]
+
+
 def test_variables(client, tmp_path):
     assert client.get("/api/variables").get_json() == {"active": "Default", "environments": {"Default": {}}}
     saved = client.put("/api/variables", json={"active": "Dev", "environments": {"Dev": {"{{base_url}}": "http://dev"}}}).get_json()
