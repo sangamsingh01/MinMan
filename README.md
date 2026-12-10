@@ -40,6 +40,7 @@ minman --port 5050 --no-browser
 ## Features
 
 - **Requests**: GET, POST, PUT, PATCH, DELETE with Params, Headers, Auth and Body tabs. Untick a row to keep it but not send it. Params and Headers also have a Raw mode.
+- **Request tabs**: open and switch between requests without losing edits or responses. Closing a modified tab offers Save, Discard or Cancel; closing an unsaved response asks for confirmation. The browser warns before leaving with unsaved work. Open tabs clear on refresh; saved requests remain in collections.
 - **Collections**: nested folders in the sidebar. Hover an item and click ⋮ to rename, duplicate, move, download (zip) or delete it. Use the search box to filter.
 - **Import** (top bar): **Folder** copies a shared folder into MinMan (unzip a shared `.zip` first); **cURL** fills a request from a command; **OpenAPI / Swagger URL** (e.g. `.../docs` or `.../openapi.json`) creates a folder with one subfolder per tag, example JSON bodies, and `base_url` in the active environment. Importing the same API again creates `<name>_copy`.
 - **Auth**: Token box (default), Bearer, Basic or API key (header or query).
@@ -52,7 +53,6 @@ minman --port 5050 --no-browser
 - **Shortcuts**: `Ctrl+Enter` sends, `Ctrl+S` saves, `Esc` cancels. A ● marks unsaved changes.
 - Dark and light themes, resizable panes.
 - **About** (ⓘ in the top bar): version, license and contact.
-
 
 ## License
 
