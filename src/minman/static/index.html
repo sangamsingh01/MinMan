@@ -35,16 +35,16 @@
     body { margin: 0; min-width: 340px; height: 100vh; color: var(--ink); background: var(--paper); font: 14px/1.45 "Segoe UI", sans-serif; }
     button, input, select, textarea { font: inherit; }
     button { color: inherit; cursor: pointer; }
-    .app { display: grid; grid-template-rows: 58px minmax(0, 1fr) auto; height: 100vh; }
+    .app { display: grid; grid-template-rows: 46px minmax(0, 1fr) auto; height: 100vh; }
     .app-footer { padding: 4px 12px; border-top: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 700 12px/1.3 Georgia, serif; letter-spacing: .04em; text-align: center; user-select: none; }
     .app-footer span { color: var(--green); }
-    .topbar { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
-    .brand { display: flex; align-items: center; gap: 8px; font: 700 21px/1 Georgia, serif; letter-spacing: 0; }
-    .brand-logo { width: 26px; height: 26px; flex: 0 0 26px; }
+    .topbar { display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .brand { display: flex; align-items: center; gap: 8px; font: 700 19px/1 Georgia, serif; letter-spacing: 0; }
+    .brand-logo { width: 24px; height: 24px; flex: 0 0 24px; }
     .brand-text span { color: var(--green); }
     .top-spacer { flex: 1; }
     .token-box { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-    .token-box input { width: min(200px, 18vw); padding: 6px 8px; font-size: 13px; }
+    .token-box input { width: min(200px, 18vw); }
     .layout { display: grid; grid-template-columns: var(--sidebar-width, 258px) 6px minmax(0, 1fr); min-height: 0; }
     aside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--side); }
     .splitter { position: relative; z-index: 1; background: #a3b1a2; touch-action: none; user-select: none; }
@@ -52,33 +52,34 @@
     .splitter.vertical { cursor: col-resize; }
     .splitter.vertical::after { position: absolute; top: 50%; left: 1px; width: 4px; height: 42px; border-radius: 2px; background: #65776a; content: ""; transform: translateY(-50%); }
     .splitter.horizontal { flex: 0 0 6px; cursor: row-resize; }
-    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 12px; border-bottom: 1px solid var(--line); }
+    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); }
     .side-head strong { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-    .side-head .btn { min-height: 30px; padding: 4px 10px; font-size: 13px; }
     #tree { overflow: auto; padding: 8px 8px 16px; }
     .folder { margin-top: 2px; }
-    .folder-head, .request-row { display: flex; align-items: center; gap: 2px; min-height: 32px; padding-right: 4px; border-radius: 5px; }
+    .folder-head, .request-row { display: flex; align-items: center; gap: 2px; min-height: 28px; padding-right: 4px; border-radius: 5px; }
     .folder-head:hover, .request-row:hover { background: #c8d2c4; }
     .folder-head .icon-btn, .request-row .icon-btn { display: none; width: 22px; min-width: 22px; height: 24px; font-size: 14px; }
     .folder-head:hover .icon-btn, .request-row:hover .icon-btn, .folder-head:focus-within .icon-btn, .request-row:focus-within .icon-btn { display: inline-block; }
-    .folder-toggle, .request-load { flex: 1; overflow: hidden; border: 0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-    .folder-toggle { padding: 6px 8px; font-weight: 650; }
+    .folder-toggle, .request-load { flex: 1; overflow: hidden; font-size: 13px; border: 0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-toggle { padding: 4px 8px; font-weight: 650; }
     .folder-items, .folder-children { margin-left: 13px; padding-left: 6px; border-left: 1px solid #b4c0b1; }
     .request-row.active { background: var(--green-soft); box-shadow: inset 3px 0 0 var(--green); }
-    .request-load { display: flex; align-items: center; gap: 8px; padding: 6px 8px; color: var(--ink); }
-    .request-method { flex: 0 0 auto; min-width: 46px; padding: 2px 0; border-radius: 3px; font-size: 10px; font-weight: 750; letter-spacing: .03em; text-align: center; color: #fff; background: #6b7a70; }
+    .request-load { display: flex; align-items: center; gap: 7px; padding: 4px 8px; color: var(--ink); }
+    .request-method { flex: 0 0 auto; min-width: 42px; padding: 1px 0; border-radius: 3px; font-size: 9px; font-weight: 750; letter-spacing: .03em; text-align: center; color: #fff; background: #6b7a70; }
     .request-method[data-method="GET"] { background: #2f7a52; }
     .request-method[data-method="POST"] { background: #3b6a92; }
     .request-method[data-method="PUT"] { background: #a26a1f; }
     .request-method[data-method="PATCH"] { background: #7656a0; }
     .request-method[data-method="DELETE"] { background: #b0493a; }
     main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .request-bar { display: flex; gap: 8px; padding: 18px 20px 12px; }
-    input, select, textarea { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); }
+    .request-bar { display: flex; gap: 8px; padding: 8px 20px; }
+    input, select, textarea { min-width: 0; padding: 5px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); }
     input:focus, select:focus, textarea:focus { outline: 2px solid #8fbb9b; outline-offset: 1px; }
-    #method { width: 112px; font-weight: 700; }
+    #method { width: 96px; font-weight: 700; }
     #url { flex: 1; font-family: Consolas, monospace; }
-    .btn { min-height: 36px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); font-weight: 600; }
+    /* Compact request bar: method, URL, Send, Save, Export cURL */
+    input:not([type="checkbox"]):not([type="file"]), select { height: 30px; }
+    .btn { min-height: 30px; padding: 4px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); font-weight: 600; }
     .btn:hover { border-color: #98a897; background: #ffffff; }
     .btn:disabled { opacity: .55; cursor: default; }
     .btn.primary { border-color: var(--green); background: var(--green); color: white; }
@@ -86,25 +87,26 @@
     .btn.subtle { border-color: transparent; background: transparent; color: var(--muted); }
     .btn.danger { color: var(--coral); }
     .btn.disabled-state { border-color: #e8c5bb; background: #fbe7e2; color: var(--coral); }
-    .icon-btn { width: 29px; min-width: 29px; height: 29px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 17px; }
+    .icon-btn { width: 26px; min-width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 16px; }
     .icon-btn:hover { background: #c5cfc1; color: var(--ink); }
     .editor { display: flex; flex: 0 0 240px; flex-direction: column; min-height: 140px; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .tabs { display: flex; align-items: center; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); }
-    .tab { padding: 11px 10px 9px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); }
+    .tab { padding: 6px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); }
     .tab.active { border-bottom-color: var(--green); color: var(--ink); font-weight: 700; }
-    .tab-content { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 12px 20px; }
-    .row-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-    .kv-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) minmax(150px, 2fr) 32px; gap: 8px; margin-bottom: 7px; }
+    .tab-content { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 8px 20px; }
+    .row-tools { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+    .kv-row { display: grid; grid-template-columns: 24px minmax(110px, 1fr) minmax(150px, 2fr) 28px; gap: 6px; margin-bottom: 5px; }
     .kv-row input:not([type="checkbox"]) { width: 100%; }
     .kv-row input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; padding: 0; align-self: center; justify-self: center; accent-color: var(--green); }
     #rawInput { width: 100%; min-height: 132px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
     #bodyInput { width: 100%; height: 150px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
     .response { display: flex; flex-direction: column; min-height: 0; flex: 1; background: var(--resp-head); color: var(--resp-ink); }
-    .response-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 56px; padding: 9px 20px; border-bottom: 1px solid var(--resp-line); }
+    .response-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 20px; border-bottom: 1px solid var(--resp-line); }
     .response-title { margin-right: 4px; color: var(--resp-accent); font: 700 16px Georgia, serif; }
     .response .tabs { border-bottom-color: var(--resp-line); }
     .response .tab.active { border-bottom-color: var(--resp-accent); color: var(--resp-ink); }
     .response .btn { border-color: var(--resp-line); background: var(--resp-body); }
+    .response-head .btn { min-height: 26px; padding: 2px 8px; font-size: 12px; }
     .response .btn:hover:not(:disabled) { border-color: #8ea3b8; background: #ffffff; }
     .metric { color: #56677a; font-variant-numeric: tabular-nums; }
     .status { padding: 3px 8px; border-radius: 3px; background: #c9d4e0; font-weight: 700; }
@@ -129,11 +131,9 @@
     .version-list button { flex: 1; overflow: hidden; padding: 6px 8px; border: 0; background: transparent; color: var(--ink); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
     .icon-action .count:empty { display: none; }
     .icon-action .count { margin-left: 4px; font-size: 12px; }
-    #downloadFormat { appearance: none; min-height: 36px; padding: 2px 14px; border: 1px solid var(--resp-accent); border-radius: 4px; background: var(--resp-accent); color: #fff; font-size: 19px; font-weight: 800; text-align: center; cursor: pointer; }
-    #downloadFormat:hover:not(:disabled) { filter: brightness(1.12); }
-    #downloadFormat:disabled { opacity: .5; cursor: default; }
-    #downloadFormat option { background: var(--field); color: var(--ink); font-size: 14px; font-weight: 400; }
-    .response-body { flex: 1; min-height: 100px; overflow: auto; padding: 18px 20px; background: var(--resp-body); color: var(--resp-ink); }
+    #downloadFormat svg { width: 16px; height: 16px; stroke-width: 2.2; }
+    #downloadFormat:hover:not(:disabled) { border-color: var(--resp-accent); color: var(--resp-accent); }
+    .response-body { flex: 1; min-height: 100px; overflow: auto; padding: 10px 20px; background: var(--resp-body); color: var(--resp-ink); }
     .response-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 Consolas, monospace; }
     .empty { color: #6f8094; }
     .error-hint { display: block; margin-bottom: 12px; color: var(--coral); font: 700 16px/1.4 "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
@@ -150,7 +150,8 @@
     .field { display: grid; gap: 6px; margin-bottom: 14px; }
     .field label { color: var(--muted); font-size: 12px; font-weight: 700; }
     #curlInput, #exportCurlText { width: 100%; height: 220px; resize: vertical; font: 13px/1.5 Consolas, monospace; }
-    .notice { min-height: 20px; padding: 0 20px 6px; color: var(--coral); }
+    .notice { padding: 0 20px 6px; color: var(--coral); }
+    .notice:empty { display: none; }
     .muted { color: var(--muted); }
     .token-field { position: relative; display: flex; }
     .token-field input { padding-right: 32px; }
@@ -160,25 +161,25 @@
     .token-eye[aria-pressed="true"] .eye-slash { display: inline; }
     .token-expiry { font-size: 12px; white-space: nowrap; }
     .token-expiry:empty { display: none; }
-    .env-select { max-width: 170px; padding: 7px 8px; }
+    .env-select { max-width: 170px; }
     .side-search { padding: 8px 8px 0; }
-    .side-search input { width: 100%; padding: 6px 9px; font-size: 13px; }
+    .side-search input { width: 100%; }
     .dirty-dot { display: none; margin-left: 6px; color: var(--coral); }
     #tree.dirty .request-row.active .dirty-dot { display: inline; }
     .row-tools { gap: 6px; }
     .body-tools > select { margin-right: auto; }
     .kv-row.form-row { grid-template-columns: 24px minmax(90px, 1fr) 84px minmax(140px, 2fr) 32px; }
-    .file-pick { display: flex; align-items: center; min-width: 0; padding: 9px 10px; overflow: hidden; border: 1px dashed var(--line); border-radius: 4px; background: var(--field); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+    .file-pick { display: flex; align-items: center; min-width: 0; height: 30px; padding: 5px 8px; font-size: 13px; overflow: hidden; border: 1px dashed var(--line); border-radius: 4px; background: var(--field); color: var(--muted); white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
     .file-pick input { display: none; }
     .auth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; align-items: start; }
     .auth-grid .muted { grid-column: 1 / -1; margin: 0 0 8px; }
     .btn.cancel { border-color: var(--coral); background: transparent; color: var(--coral); }
     .response .tabs { flex-wrap: wrap; }
-    .view-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 4px 0; }
+    .view-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 2px 0; }
     .view-toggle { display: flex; overflow: hidden; border: 1px solid var(--resp-line); border-radius: 4px; }
     .view-toggle button { padding: 4px 10px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
     .view-toggle button.active { background: var(--resp-accent); color: #fff; }
-    #responseSearch { width: 180px; padding: 5px 8px; font-size: 13px; }
+    #responseSearch { width: 180px; padding: 3px 8px; font-size: 13px; }
     .jt > summary { cursor: pointer; }
     .jt-children { margin-left: 5px; padding-left: 14px; border-left: 1px dotted var(--resp-line); }
     .jt-line { padding-left: 14px; }
@@ -255,10 +256,10 @@
       .token-box > label, .token-expiry { display: none; }
       .token-box input { width: 32vw; }
       .layout { grid-template-columns: 185px 6px minmax(0, 1fr); }
-      .request-bar { flex-wrap: wrap; padding: 12px; }
+      .request-bar { flex-wrap: wrap; padding: 8px 12px; }
       #url { flex-basis: 100%; order: 1; }
       .tabs, .tab-content, .response-head { padding-left: 12px; padding-right: 12px; }
-      .response-body { padding: 14px 12px; }
+      .response-body { padding: 10px 12px; }
       .response-actions { flex-wrap: wrap; }
       .version-menu { right: auto; left: 0; }
       .kv-row { grid-template-columns: 20px minmax(65px, 1fr) minmax(80px, 1.4fr) 28px; gap: 5px; }
@@ -272,14 +273,14 @@
       .kv-row.form-row { grid-template-columns: 20px 1fr 64px 1.4fr 28px; }
       .token-box input { width: 100%; }
       .token-header { display: none; }
-      .topbar .btn { padding: 6px; font-size: 11px; }
+      .topbar .btn { padding: 3px 6px; font-size: 11px; }
       .layout { grid-template-columns: 138px 6px minmax(0, 1fr); }
-      .side-head { padding: 12px 8px 8px; }
+      .side-head { padding: 8px; }
       .folder-items { padding-left: 7px; }
       .request-method { display: none; }
       .request-bar { gap: 5px; }
       #method { width: 90px; }
-      .btn { padding: 7px 8px; }
+      .btn { padding: 4px 8px; }
       .response-actions { width: 100%; margin-left: 0; }
     }
   </style>
@@ -298,13 +299,14 @@
     </header>
     <div class="layout">
       <aside>
-        <div class="side-head"><strong>Collections</strong><button class="btn" id="addNew" title="Create a folder or a request" aria-haspopup="true">+ New ▾</button><input type="file" id="importInput" webkitdirectory hidden></div>
+        <div class="side-head"><strong>Collections</strong><button class="btn" id="addFolder" title="Create a folder">New folder</button><input type="file" id="importInput" webkitdirectory hidden></div>
         <div class="side-search"><input id="treeSearch" type="search" placeholder="Search requests" aria-label="Search requests"></div>
         <div id="tree"></div>
       </aside>
       <div class="splitter vertical" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize collections sidebar" tabindex="0"></div>
       <main>
         <div class="request-bar" id="requestBar">
+          <button class="btn" id="newRequest" type="button" title="Create a new request">New request</button>
           <select id="method" aria-label="HTTP method">
             <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
           </select>
@@ -343,7 +345,7 @@
               </div>
               <button class="btn" id="saveResponseButton" title="Save this response as a new version (v1, v2, …)" disabled>Save</button>
               <button class="btn" id="copyButton" disabled>Copy</button>
-              <select id="downloadFormat" aria-label="Download response body" title="Download response body as JSON or Text" disabled><option value="" hidden>⤓</option><option value="json">JSON</option><option value="text">Text</option></select>
+              <button class="btn icon-action" id="downloadFormat" type="button" aria-haspopup="true" aria-label="Download response body" title="Download response body as JSON or Text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
             </div>
           </div>
           <div class="tabs" id="responseTabs">
@@ -909,6 +911,8 @@
       const rect = anchor.getBoundingClientRect();
       menu.style.left = `${rect.left}px`; menu.style.top = `${rect.bottom + 2}px`;
       menu.hidden = false; state.menuAnchor = anchor; anchor.classList.add('menu-toggle');
+      const overflow = rect.left + menu.offsetWidth - (window.innerWidth - 8);
+      if (overflow > 0) menu.style.left = `${Math.max(8, rect.left - overflow)}px`;
     }
     document.addEventListener('click', (event) => { if (!event.target.closest('#itemMenu, .menu-toggle')) $('itemMenu').hidden = true; });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('itemMenu').hidden = true; });
@@ -1285,10 +1289,9 @@
     $('responseTabs').addEventListener('click', (event) => {
       const button = event.target.closest('[data-tab]'); if (button) setResponseTab(button.dataset.tab);
     });
-    $('addNew').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
-      ['Folder…', () => openFolderDialog()],
-      ['Request…', () => { const folder = state.folder; clearRequest(); openSaveDialog({ creating: true, folder }); }],
-    ]));
+    $('addFolder').addEventListener('click', () => openFolderDialog());
+    // Asks for the folder and name, then creates the blank request.
+    $('newRequest').addEventListener('click', () => { const folder = state.folder; clearRequest(); openSaveDialog({ creating: true, folder }); });
     $('folderForm').addEventListener('submit', async (event) => {
       if (event.submitter?.id !== 'confirmFolder') return;
       event.preventDefault();
@@ -1598,7 +1601,10 @@
       const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: asJson ? 'application/json' : 'text/plain' }));
       link.download = `${state.name || 'response'}.${asJson ? 'json' : 'txt'}`; link.click(); URL.revokeObjectURL(link.href);
     }
-    $('downloadFormat').addEventListener('change', () => { downloadResponse($('downloadFormat').value === 'json'); $('downloadFormat').value = ''; });
+    $('downloadFormat').addEventListener('click', (event) => openItemMenu(event.currentTarget, [
+      ['Download as JSON', () => downloadResponse(true)],
+      ['Download as Text', () => downloadResponse(false)],
+    ]));
 
     const layout = document.querySelector('.layout');
     const main = document.querySelector('main');
